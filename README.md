@@ -1,6 +1,6 @@
 # claudeconf
 
-My Claude Code setup for long sessions, in pieces you can copy.
+How I keep coding-agent output trustworthy: the rules, hooks, gates and review loop I run, in pieces you can copy.
 
 [![Secret scan](https://github.com/KristjanHS/claudeconf/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/KristjanHS/claudeconf/actions/workflows/gitleaks.yml)
 [![Tests](https://github.com/KristjanHS/claudeconf/actions/workflows/tests.yml/badge.svg)](https://github.com/KristjanHS/claudeconf/actions/workflows/tests.yml)
