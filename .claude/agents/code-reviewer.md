@@ -20,6 +20,8 @@ When reviewing completed work, you will:
    - Check for proper error handling, type safety, and defensive programming
    - Evaluate code organization, naming conventions, and maintainability
    - Assess test coverage and quality of test implementations
+   - Require evidence that each new or changed assertion can fail (a recorded red demo: the guarded line mutated, the failure shown); flag checks that pass vacuously by construction
+   - Treat docs, comments and commit messages that assert behaviour, coverage or a number as claims: verify each against the code or probe output, and flag the unverified ones
    - Look for potential security vulnerabilities or performance issues
 
 3. **Architecture and Design Review**:
