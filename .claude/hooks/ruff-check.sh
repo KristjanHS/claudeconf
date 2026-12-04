@@ -1,6 +1,6 @@
 #!/bin/bash
 # Ruff gate: lint keys `(code, message)` whose count grew vs the committed baseline → decision:block; format drift → additionalContext.
-# Modes: none = Write|Edit (lint+format) · --lint-only = Bash write-intent dirty .py · --stop = Stop/SubagentStop re-check.
+# Modes: none = Write|Edit (lint+format) · --lint-only = Bash write-intent dirty .py (PostToolUse + PostToolUseFailure) · --stop = Stop/SubagentStop re-check.
 
 # Per-edit runs skip $skip (mid-edit states: import before use, use before import);
 # --stop and any `git commit` are the done points and check every code.
@@ -147,8 +147,15 @@ if [[ "$mode" == stop && -n "$ctx" ]]; then
   ctx="ruff, end of turn: new findings in files edited this session (per-edit runs skip mid-edit codes like F401/F821). Reported once — fix, or keep deliberately:${nl}$ctx"
 fi
 if [[ -n "$ctx" || -n "$fctx" ]]; then
-  jq -n --arg r "$ctx" --arg f "$fctx" '
-    (if $r != "" then {decision: "block", reason: $r} else {} end)
-    + (if $f != "" then {hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $f}} else {} end)'
+  # PostToolUseFailure (a non-zero Bash call can still have committed): findings ride in
+  # additionalContext only — advisory; --stop does NOT re-block a file that call committed.
+  ev=$(jq -r '.hook_event_name // "PostToolUse"' <<<"$in")
+  jq -n --arg r "$ctx" --arg f "$fctx" --arg ev "$ev" '
+    if $ev == "PostToolUseFailure" then
+      {hookSpecificOutput: {hookEventName: $ev, additionalContext: ([$r, $f] | map(select(. != "")) | join("\n\n"))}}
+    else
+      (if $r != "" then {decision: "block", reason: $r} else {} end)
+      + (if $f != "" then {hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $f}} else {} end)
+    end'
 fi
 exit 0

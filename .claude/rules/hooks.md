@@ -34,6 +34,7 @@ Each hook type routes stdout differently:
 - **`UserPromptSubmit`** — stdout is appended to the user prompt context. A stray `print()` during development ends up in the next turn's prompt and the model responds to it.
 - **`SessionStart`** — stdout renders as a system notice at session boot. Intended channel for health warnings (see `session-start-health.py`).
 - **`PostToolUse`** — plain stdout goes to the Ctrl-R user transcript ONLY; Claude never sees it. To inject context back to Claude, emit a JSON envelope: `{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext": "<msg>"}}` on stdout (exit 0). See `ruff-check.sh` / `pyright-check.sh` / `impag-budget-check.py` for working examples.
+- **`PostToolUseFailure`** — `PostToolUse` does NOT fire for a failed tool call: a Bash call exiting non-zero (`git commit … && false` — commit lands) fires `PostToolUseFailure` instead. A recorder hook wires both events to the same script.
 - **`PreToolUse`** — to ALLOW the call while feeding advisory text to Claude, emit `{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext": "<msg>"}}` on stdout (exit 0); `additionalContext` is injected on the next request (verified against the hooks docs, 2026-06-26). Bare stdout is shown to the user, not Claude. `permissionDecisionReason` reaches the model only on `deny`, not `allow` — use `additionalContext` for allows. Exit 2 blocks (stderr → Claude). See `docs-bloat-gate.py` (S2/S3 advisory).
 - **`PreCompact`** — stdout is captured by the harness for its own processing; not visible in-band.
 

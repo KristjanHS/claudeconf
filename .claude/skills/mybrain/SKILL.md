@@ -79,7 +79,7 @@ Contract + `Plan` brief + when-to-dispatch table → `~/.claude/references/archi
 
 ### 3. Propose 2-3 Approaches
 
-- Lead with your recommended option and explain why
+- Lead with your recommended option and explain why — the simplest one that does the stated job well; never add an option's machinery for a need the user didn't state
 - Be concrete about what each approach gives up and gains
 - Keep each option description to 2-4 sentences
 - **Deliver via `AskUserQuestion`** (as step 2 does) — prose ending at "ready to ask" is a dead turn
@@ -99,7 +99,7 @@ Build a comparison matrix scoring each approach (1-5 scale):
 | **Complexity** | How hard to implement (1=trivial, 5=very complex) |
 | **Time** | How long to deliver (1=days, 5=months) |
 | **Risk** | What could go wrong (1=safe, 5=high risk) |
-| **Extensibility** | How well it scales/adapts (1=dead end, 5=very extensible) |
+| **Fit to need** | Does the stated job, nothing more (1=misses it or builds for needs nobody stated, 5=exactly the job) |
 | **Alignment** | How well it fits existing architecture (1=foreign, 5=native) |
 
 Provide an explicit recommendation with rationale and caveats.

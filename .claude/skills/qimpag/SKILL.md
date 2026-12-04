@@ -32,7 +32,7 @@ here — `impag` owns all of that.
    > (what success/done means, what's out of scope),
    > **Business logic** (domain rules, edge cases, thresholds the plan leaves implicit), and **Technical
    > approach** (architecture/library/seam choices, code location, migration vs. rewrite, test strategy; offer
-   > concrete options, highest-maturity first). If `impag`'s plan-authoring pass already persisted a
+   > concrete options, simplest good-enough first). If `impag`'s plan-authoring pass already persisted a
    > **refactor-first `[USER DECISION]` block**, surface/confirm THAT (via the gated-stage rule below) rather
    > than re-asking migration-vs-rewrite freeform. Ask only what the plan and code don't already settle — skip any
    > batch that's already unambiguous and say why. Also surface the plan's own uncertainty markers (`[AUDIT]`,
