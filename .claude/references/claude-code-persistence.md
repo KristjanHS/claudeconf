@@ -23,7 +23,7 @@ from the path-gated `claude-code-persistence` rule. Verified empirically 2026-04
     <name>.md                     # individual memory files
 ```
 
-`<cwd-slug>` = `re.sub(r"[^a-zA-Z0-9]", "-", str(cwd))` (the binary's `replace(/[^a-zA-Z0-9]/g,"-")`, read 2026-10-13; `/` and `.` are only the common cases — `_`, `+`, `@`, spaces map too). So `~/projects/dotfiles` →
+`<cwd-slug>` = `re.sub(r"[^a-zA-Z0-9]", "-", str(cwd))` (the binary's `replace(/[^a-zA-Z0-9]/g,"-")`, read 2026-10-13; `/` and `.` are only the common cases — `_`, `+`, `@`, spaces map too). So `/srv/projects/dotfiles` →
 `-srv-projects-dotfiles`, and a `claude --worktree` cwd `…/.claude/worktrees/wt` → `…--claude-worktrees-wt`.
 
 ## Load-bearing facts
