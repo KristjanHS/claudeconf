@@ -51,8 +51,8 @@ Two trails, each plan → build → the review fix that corrected it:
 
 - [my-vector](https://github.com/KristjanHS/my-vector), sealing the first real-use window.
   [Plan](plans/archive/2026-11-15-my-vector-prod-evidence.md), build
-  [`da037e6`](https://github.com/KristjanHS/my-vector/commit/da037e6), fix
-  [`20a7475`](https://github.com/KristjanHS/my-vector/commit/20a7475). The old month test never crossed
+  [`68822b0`](https://github.com/KristjanHS/my-vector/commit/68822b0), fix
+  [`44bd1c3`](https://github.com/KristjanHS/my-vector/commit/44bd1c3). The old month test never crossed
   a month; review caught a seal that a late restart could falsify.
 - [transcribe-offline](https://github.com/KristjanHS/transcribe-offline), hardening an offline
   transcriber. [Plan](https://github.com/KristjanHS/transcribe-offline/blob/main/docs/plans/archive/2026-09-27-security-critique-todo.md),
@@ -61,7 +61,7 @@ Two trails, each plan → build → the review fix that corrected it:
   mismatched `uv.exe` failed, its post-check was skipped too, so an unverified `uv.exe` ran.
 
 The doc-link checker caught a dead `ADOPT.md` anchor on its first run, and review then found slug and
-code-fence gaps in it; both are in [`d2f6c14`](https://github.com/KristjanHS/claudeconf/commit/d2f6c14).
+code-fence gaps in it; both are in [`e88574e`](https://github.com/KristjanHS/claudeconf/commit/e88574e).
 
 Files: [`skills/impag/`](../.claude/skills/impag/SKILL.md),
 [`agents/code-reviewer.md`](../.claude/agents/code-reviewer.md),

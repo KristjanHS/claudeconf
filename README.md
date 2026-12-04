@@ -114,11 +114,12 @@ and stopped, so the next session picked up from a commit. More in
 I built this repo with Claude Code, running written plans a stage at a time and handing each stage's
 commits to a fresh reviewer. Some of what the agent got wrong was in the checks themselves, like a leak
 gate that printed "no leakage" and exited 0 when git failed ([`2ad3e5a`](https://github.com/KristjanHS/claudeconf/commit/2ad3e5a))
-and a doc-link checker that missed slug and code-fence cases ([`d2f6c14`](https://github.com/KristjanHS/claudeconf/commit/d2f6c14)).
+and a doc-link checker that missed slug and code-fence cases ([`e88574e`](https://github.com/KristjanHS/claudeconf/commit/e88574e)).
 Review caught both, and [docs/system.md](docs/system.md) walks through that loop.
 
 ## Built with it
 
+- [crash-dash](https://github.com/KristjanHS/crash-dash), a daily market-danger gauge in production ([live app](https://crash-dash-pearl.vercel.app))
 - [transcribe-offline](https://github.com/KristjanHS/transcribe-offline) (51 tests, 11 releases)
 - [my-vector](https://github.com/KristjanHS/my-vector), a wire-pod fork (609 tests added)
 - [stt-faster](https://github.com/KristjanHS/stt-faster) (388 tests, 10 releases)
