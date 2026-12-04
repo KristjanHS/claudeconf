@@ -81,3 +81,31 @@ Several skills read files from `~/.claude/references/`, so copy the references a
 `ext-repo-safety` needs the `bin/bin/` helpers on your `PATH` (step 3).
 
 Smoke test: type `/` in a session and look for the copied skills in the list.
+
+## 6. Publish gate
+
+Optional, and separate from steps 1-5. It needs `git-filter-repo`, `gitleaks` and `pdftotext`/`pdfinfo`
+(poppler-utils), e.g. `sudo apt-get install git-filter-repo poppler-utils` plus a gitleaks release binary.
+
+Keep the denylist (one term per line), the rewrites list (`regex<TAB>replacement` per line) and each repo's manifest in a private repo, never
+in the one being scanned. Start a manifest from `scripts/sanitize/manifest.example.toml`. Scan a mirror:
+
+```sh
+git clone --mirror <repo-url> /tmp/app.git
+python3 scripts/sanitize/gate.py /tmp/app.git --manifest ~/private/app.toml --denylist ~/private/terms.txt
+```
+
+Exit 0 is clean, 1 means at least one hit, 2 is a bad input or a missing tool. A hit prints the step, path,
+object and rule, never the matched text. `--gitleaks-config` swaps in your own gitleaks rules.
+`SANITIZE_DENYLIST`, `SANITIZE_REWRITES` and `SANITIZE_GITLEAKS_CONFIG` stand in for the flags.
+
+To scrub, run `rewrite.py` on the source; it writes a rewritten mirror (`--out`, default under the temp
+dir), gates it, and exits with the gate's code. It never pushes.
+
+```sh
+python3 scripts/sanitize/rewrite.py --manifest ~/private/app.toml --denylist ~/private/terms.txt \
+  --rewrites ~/private/rewrites.tsv <repo-url>
+```
+
+The gate prints `history-policy: not installed` for an optional history-policy step that isn't included
+here; that line is not a hit.

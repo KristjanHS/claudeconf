@@ -1,4 +1,4 @@
-"""docs/catalog.md names every hook, rule, reference and skill in .claude/."""
+"""docs/catalog.md names every hook, rule, reference and skill in .claude/, and every scripts/sanitize/*.py."""
 
 from __future__ import annotations
 
@@ -18,7 +18,8 @@ def pieces() -> list[str]:
     skills = [
         p.name for p in (CLAUDE / "skills").iterdir() if (p / "SKILL.md").is_file()
     ]
-    return sorted({*hooks, *rules, *refs, *skills, "statusline.sh"})
+    sanitize = [p.name for p in (REPO_ROOT / "scripts" / "sanitize").glob("*.py")]
+    return sorted({*hooks, *rules, *refs, *skills, *sanitize, "statusline.sh"})
 
 
 @pytest.mark.parametrize("name", pieces())

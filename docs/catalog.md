@@ -92,6 +92,19 @@ Shell tools in `bin/bin/` for vetting a foreign repo before any of it runs; `ext
 | `agents/*.md` (7 built-in pins) | Pins each built-in subagent's model and effort, e.g. `Explore` → `haiku`/`low`, `Plan` → `opus`/`high` |
 | `agent-model-pin-gate.py` | Blocks an Agent call whose `model` family differs from the agent's pin |
 
+## Publish gate
+
+Scripts in `scripts/sanitize/` that check a repo's whole history before it goes public. Your denylist,
+rewrites and manifests stay in a private repo; [ADOPT.md](../ADOPT.md#6-publish-gate) shows how to run them.
+
+| Piece | What it does |
+|---|---|
+| `gate.py` | Scans every blob, path, ref, message and identity in a mirror against a private denylist; fails on a planted fixture |
+| `rewrite.py` | Applies a scrub manifest in one history rewrite, then re-runs the gate; never pushes |
+| `sanitize_lib.py` | Manifest, denylist and rewrite-list loaders both scripts share; a malformed input exits 2 |
+| `manifest.example.toml` | One repo's scrub manifest, every key commented and every value invented; copy it into your private repo |
+| `gitleaks.toml` | Gitleaks defaults plus one extra rule; the gate uses it unless `--gitleaks-config` names another |
+
 ## Skills
 
 A skill's body loads only when you invoke it. The first group keeps context small; the rest are general
