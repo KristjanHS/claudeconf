@@ -1,7 +1,7 @@
 # Claude Code On-Disk Persistence Layout
 
 For hook code, forensic tooling, or any script that reads/writes under `~/.claude/projects/`. Pulled on entry
-from `~/.claude/rules/claude-code-persistence.md`. Verified empirically 2026-04-19.
+from the path-gated `claude-code-persistence` rule. Verified empirically 2026-04-19.
 
 ## Layout per project
 

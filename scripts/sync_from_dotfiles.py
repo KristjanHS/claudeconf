@@ -393,7 +393,10 @@ def run(root: Path, dotfiles: Path, mode: str) -> tuple[Result, list[str], list[
             res.refused.append((dst, str(exc)))
             continue
         cites |= {
-            (dst, c) for c in CITE_RE.findall(text) if f".claude/{c}" not in published
+            (dst, c)
+            for c in CITE_RE.findall(text)
+            if f".claude/{c}" not in published
+            and str(Path(dst).parent / c) not in published
         }
 
         target = root / dst

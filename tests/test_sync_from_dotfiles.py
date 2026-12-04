@@ -252,6 +252,19 @@ def test_dangling_cite_is_advisory(repos, capsys):
     assert "advisory: dangling cite references/unpub.md" in capsys.readouterr().out
 
 
+def test_skill_local_cite_is_not_dangling(repos, capsys):
+    dot, root = repos
+    commit(
+        dot,
+        {
+            "skills/s1/SKILL.md": "see references/tips.md\n",
+            "skills/s1/references/tips.md": "t\n",
+        },
+    )
+    run(root)
+    assert "dangling cite references/tips.md" not in capsys.readouterr().out
+
+
 # --- --check --------------------------------------------------------------
 
 
