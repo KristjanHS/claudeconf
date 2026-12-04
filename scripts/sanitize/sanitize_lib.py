@@ -8,7 +8,8 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-# optional history-policy module: installed by placing it (or a symlink to it) beside this file
+# optional history-policy module: installed by placing it (or a symlink to it) beside this file; the gate
+# runs its `history --all` subcommand and calls flags(email, own, ts), the runner calls is_own(email)
 HISTORY_STEP = Path(__file__).resolve().with_name("history_step.py")
 
 TOP_KEYS = {

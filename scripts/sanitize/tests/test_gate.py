@@ -85,6 +85,31 @@ def test_gitleaks_config_is_selectable(env, tmp_path, via):
     assert (default.returncode, default.stdout.splitlines()[-1]) == (0, "gate: PASS")
 
 
+def test_missing_gitleaks_config_is_input_error(env, tmp_path):
+    (tmp_path / "d").mkdir()
+    (tmp_path / "d" / "a.txt").write_text("x\n")
+    missing = tmp_path / "absent.toml"
+    r = _gate(env, "--dir", str(tmp_path / "d"), "--gitleaks-config", str(missing))
+    assert r.returncode == 2, r.stdout + r.stderr
+    assert f"--gitleaks-config {missing}: not a file" in r.stderr
+
+
+def test_default_gitleaks_config_prefers_a_sibling_local_config(env, core, tmp_path):
+    """core ships no gitleaks-private.toml -> public default; a sibling one becomes the default."""
+    (d := tmp_path / "d").mkdir()
+    (d / "f.txt").write_text("token zqprobe12345678\n")
+    local = tmp_path / "scripts" / "sanitize"
+    shutil.copytree(core, local)
+    (local / "gitleaks-private.toml").write_text(
+        "[[rules]]\nid = \"zq-probe\"\nregex = '''zqprobe[0-9]{8}'''\n"
+    )
+    pub = _gate(env, "--dir", str(d), gate=core / "gate.py")
+    loc = _gate(env, "--dir", str(d), gate=local / "gate.py")
+    assert (pub.returncode, pub.stdout.splitlines()[-1]) == (0, "gate: PASS")
+    assert loc.returncode == 1, loc.stdout + loc.stderr
+    assert "gitleaks f.txt - zq-probe" in loc.stdout.splitlines()
+
+
 def test_manifest_accept_drops_only_its_hit(env, dirty, tmp_path):
     m = tmp_path / "m.toml"
     m.write_text(
@@ -119,8 +144,8 @@ def test_empty_repo_is_input_error(env, tmp_path, url):
 
 def test_every_tag_object_is_scanned(env, tmp_path):
     r = fixture._Repo(tmp_path / "r")
-    r.commit("c", fixture.EVE)
-    r.git("tag", "-a", "inner", "-m", f"inner {fixture.TERM}", at=fixture.WORK)
+    r.commit("c", fixture.AT)
+    r.git("tag", "-a", "inner", "-m", f"inner {fixture.TERM}")
     r.git("tag", "-a", "outer", "-m", "outer", "inner")
     r.git("tag", "-a", "side", "-m", "side", who=f"{fixture.TERM}@x.test")
     inner, side = r.git("rev-parse", "inner")[:12], r.git("rev-parse", "side")[:12]
@@ -150,23 +175,23 @@ def test_gitleaks_sees_allow_comments_renames_and_evil_merges(tmp_path):
     r = fixture._Repo(tmp_path / "r")
     r.commit(
         "a",
-        fixture.EVE,
+        fixture.AT,
         files={"a.py": f'api_key = "{fixture.KEY}"  # gitleaks:allow\n'},
     )
     r.git("mv", "a.py", "b.py")
-    r.commit("mv", fixture.EVE)
+    r.commit("mv", fixture.AT)
     r.git("switch", "-q", "-c", "side")
-    r.commit("side", fixture.EVE)
+    r.commit("side", fixture.AT)
     r.git("switch", "-q", "main")
     r.git("merge", "-q", "--no-ff", "--no-commit", "side")
-    r.commit("evil merge", fixture.EVE, files={"c.py": f'api_key = "{fixture.KEY}"\n'})
+    r.commit("evil merge", fixture.AT, files={"c.py": f'api_key = "{fixture.KEY}"\n'})
     hits = gate.gitleaks_hits(str(r.path), str(tmp_path))
     assert {h[1] for h in hits} == {"a.py", "b.py", "c.py"}
 
 
 def test_ident_is_scanned(tmp_path):
     r = fixture._Repo(tmp_path / "r")
-    sha = r.commit("c", fixture.EVE, who=f"{fixture.TERM}@fixture.test")
+    sha = r.commit("c", fixture.AT, who=f"{fixture.TERM}@fixture.test")
     hits, _ = gate.scan_history(
         str(r.path / ".git"), gate.term_rules([(1, fixture.TERM)])
     )
@@ -178,7 +203,7 @@ def test_gitleaks_sees_messages_binaries_and_zip_members(env, tmp_path):
     r = fixture._Repo(tmp_path / "r")
     r.commit(
         f"c {key}",
-        fixture.EVE,
+        fixture.AT,
         files={"n.bin": b"\x00\x01\x02" + key.encode(), "k.zip": _zip(a=key)},
     )
     lines = _gate(env, f"file://{r.path}").stdout.splitlines()
@@ -319,7 +344,7 @@ def test_altered_history_is_input_error_and_replace_cannot_hide_a_blob(
     r = fixture._Repo(tmp_path / "r")
     sha = r.commit(
         "c",
-        fixture.EVE,
+        fixture.AT,
         files={"k.py": f'api_key = "{fixture.KEY}"  # {fixture.TERM}\n'},
     )
     blob = r.git("rev-parse", "HEAD:k.py")
@@ -347,7 +372,7 @@ def test_gitleaks_sees_default_allowlisted_paths_and_tag_only_blobs(env, tmp_pat
     r = fixture._Repo(tmp_path / "r")
     (r.path / "node_modules").mkdir()
     r.commit(
-        "c", fixture.EVE, files={"node_modules/x.js": key, "package-lock.json": key}
+        "c", fixture.AT, files={"node_modules/x.js": key, "package-lock.json": key}
     )
     r.git("tag", "loose", r.git("hash-object", "-w", "--stdin", input="x " + key))
     lines = _gate(env, f"file://{r.path}").stdout.splitlines()
@@ -364,9 +389,9 @@ def test_gitleaks_sees_default_allowlisted_paths_and_tag_only_blobs(env, tmp_pat
 
 def test_gitlink_path_names_are_scanned(tmp_path):
     r = fixture._Repo(tmp_path / "r")
-    sub = r.commit("c", fixture.EVE)
+    sub = r.commit("c", fixture.AT)
     r.git("update-index", "--add", "--cacheinfo", f"160000,{sub},{fixture.TERM}-sub")
-    r.commit("sub", fixture.EVE)
+    r.commit("sub", fixture.AT)
     hits, _ = gate.scan_history(
         str(r.path / ".git"), gate.term_rules([(1, fixture.TERM)])
     )
@@ -375,7 +400,7 @@ def test_gitlink_path_names_are_scanned(tmp_path):
 
 def test_raw_commit_headers_are_scanned(tmp_path):
     r = fixture._Repo(tmp_path / "r")
-    r.commit("c", fixture.EVE)
+    r.commit("c", fixture.AT)
     raw = r.git("cat-file", "commit", "HEAD").replace(
         "\n\n", f'\nmergetag object x\n {fixture.TERM} api_key = "{fixture.KEY}"\n\n', 1
     )

@@ -96,7 +96,8 @@ python3 scripts/sanitize/gate.py /tmp/app.git --manifest ~/private/app.toml --de
 ```
 
 Exit 0 is clean, 1 means at least one hit, 2 is a bad input or a missing tool. A hit prints the step, path,
-object and rule, never the matched text. `--gitleaks-config` swaps in your own gitleaks rules.
+object and rule, never the matched text. `--gitleaks-config` swaps in your own gitleaks rules; a relative
+`[extend] path` in them resolves against the root of the checkout that holds `scripts/sanitize/`.
 `SANITIZE_DENYLIST`, `SANITIZE_REWRITES` and `SANITIZE_GITLEAKS_CONFIG` stand in for the flags.
 
 To scrub, run `rewrite.py` on the source; it writes a rewritten mirror (`--out`, default under the temp
@@ -107,5 +108,4 @@ python3 scripts/sanitize/rewrite.py --manifest ~/private/app.toml --denylist ~/p
   --rewrites ~/private/rewrites.tsv <repo-url>
 ```
 
-The gate prints `history-policy: not installed` for an optional history-policy step that isn't included
-here; that line is not a hit.
+Lines ending in `: not installed` are not hits.

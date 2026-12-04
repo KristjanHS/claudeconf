@@ -2,7 +2,7 @@
 """Pre-publish scan gate over a bare mirror.
 
 gate.py SRC|--dir PATH --denylist P [--manifest M] [--gitleaks-config C] [--keep]   SRC = URL (mirror-cloned) or bare repo path
---denylist falls back to env SANITIZE_DENYLIST (neither -> exit 2); --gitleaks-config to SANITIZE_GITLEAKS_CONFIG, then gitleaks.toml
+--denylist falls back to env SANITIZE_DENYLIST (neither -> exit 2); --gitleaks-config to SANITIZE_GITLEAKS_CONFIG, then gitleaks-private.toml beside this file if present, else gitleaks.toml
 exit 0 clean, 1 any hit, 2 tool/input error; hit = `<step> <path> <obj12> <rule>`, matched text never printed
 the history-policy step is optional: its module absent -> `history-policy: not installed`, step skipped (not a hit)
 stderr carries `gate: [<secs>s] <step> start|done` progress — run long gates as `set -o pipefail; … 2>&1 | tee LOG | tail -20` (exit = gate's), follow with `tail -f LOG`
@@ -49,8 +49,14 @@ ZIP_ERRORS = (
     OSError,
     zlib.error,
 )
-# public default; gitleaks runs with cwd = ROOT, so a config's relative [extend] path resolves from ROOT
-GITLEAKS_CFG = str(sl.ROOT / "scripts/sanitize/gitleaks.toml")
+# default config: an optional sibling GITLEAKS_LOCAL when present, else the public gitleaks.toml;
+# gitleaks runs with cwd = ROOT, so a config's relative [extend] path resolves from ROOT
+GITLEAKS_LOCAL = sl.ROOT / "scripts/sanitize/gitleaks-private.toml"
+GITLEAKS_CFG = str(
+    GITLEAKS_LOCAL
+    if GITLEAKS_LOCAL.is_file()
+    else sl.ROOT / "scripts/sanitize/gitleaks.toml"
+)
 OCTET = r"(?:25[0-5]|2[0-4]\d|1?\d?\d)"
 IPV4 = re.compile(rf"(?<![\d.])(?:{OCTET}\.){{3}}{OCTET}(?!\.?\d)")
 IPV4_OK = {"0.0.0.0", "127.0.0.1", "255.255.255.0", "255.255.255.255"}
@@ -436,7 +442,7 @@ def policy_hits(gd):
     }
     mod = sl.history_step()
     for sha, ref, _, email, ts, _ in tag_objects(gd):
-        if ts and mod.is_me(email, own) and mod.is_work(ts):
+        if ts and mod.flags(email, own, ts):
             hits.add((POLICY, ref, sha[:12], "tag"))
     return hits
 

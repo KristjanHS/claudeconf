@@ -4,7 +4,7 @@
 rewrite.py --manifest M SRC_URL --denylist P [--rewrites R] [--gitleaks-config C] [--out DIR] [--map-out F]
 exit = the gate's (0/1), 2 tool/input error; --denylist / --rewrites fall back to env SANITIZE_DENYLIST /
 SANITIZE_REWRITES, neither -> exit 2 (--rewrites only when the manifest keeps global_rewrites = true);
---gitleaks-config passes through to the gate.
+--gitleaks-config passes through to the gate (unset: the gate's default).
 F = old<TAB>new, SRC commit -> OUT commit (filter-repo map, then the optional history step's map); commits
 pruned by filter-repo or reachable only from DROPPED refs are absent.
 The history step (HISTORY_REWRITE beside this file) and the history-policy module are optional: absent
@@ -122,7 +122,7 @@ def taggers(repo):
 
 
 def check_own(repo, old_ids, old_tags, names):
-    """Any author/committer/tagger whose is_me flipped across filter-repo -> InputError.
+    """Any author/committer/tagger whose own-ness flipped across filter-repo -> InputError.
 
     Returns (kept commit-map pairs, commit-map row count incl. pruned).
 
@@ -138,7 +138,7 @@ def check_own(repo, old_ids, old_tags, names):
     if mod is not None:  # no history-policy module installed -> no own identity to keep
         os.environ["GIT_DIR"] = str(repo)
         try:
-            me = functools.cache(mod.is_me)
+            me = functools.cache(mod.is_own)
             flips = [
                 old
                 for old, new in pairs
