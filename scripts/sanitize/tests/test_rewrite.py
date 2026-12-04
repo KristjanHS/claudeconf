@@ -146,19 +146,26 @@ def test_colliding_ref_names_exit_2(env, url, tmp_path):
     assert "collide refs" in r.stderr
 
 
-def test_pull_and_notes_refs_are_dropped(env, url, tmp_path):
+def test_pull_notes_and_remote_tracking_refs_are_dropped(env, url, tmp_path):
+    """A mirror of a local working clone carries refs/remotes/origin/*, which
+    filter-repo would migrate onto refs/heads/*; the runner drops them first."""
     src = tmp_path / "src.git"
     subprocess.run(
         ["git", "clone", "-q", "--mirror", url, str(src)], env=env, check=True
     )
     who = {f"GIT_{r}_NAME": "me" for r in ("AUTHOR", "COMMITTER")}
-    for a in (["update-ref", "refs/pull/1/head", "main"], ["notes", "add", "-m", "x"]):
+    for a in (
+        ["update-ref", "refs/pull/1/head", "main"],
+        ["notes", "add", "-m", "x"],
+        ["update-ref", "refs/remotes/origin/main", "main"],
+        ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"],
+    ):
         subprocess.run(["git", "-C", str(src), *a], env={**env, **who}, check=True)
     r = _run(env, str(src), tmp_path / "out.git")
     assert r.returncode == 0, r.stdout + r.stderr
     git = ["git", "-C", str(tmp_path / "out.git"), "for-each-ref"]
     left = subprocess.run(
-        [*git, "refs/pull", "refs/notes"],
+        [*git, "refs/pull", "refs/notes", "refs/remotes"],
         env=env,
         text=True,
         capture_output=True,

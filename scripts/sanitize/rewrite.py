@@ -25,7 +25,7 @@ import sanitize_lib as sl
 
 HERE = Path(__file__).resolve().parent
 TOOLS = ("git", "git-filter-repo", "gitleaks", "pdftotext")
-DROPPED = ("refs/pull/", "refs/notes/", "refs/replace/")
+DROPPED = ("refs/pull/", "refs/notes/", "refs/replace/", "refs/remotes/")
 # optional sibling: `HISTORY_REWRITE MIRROR --map-out F` rewrites history in place, F = old<TAB>new
 HISTORY_REWRITE = "history_rewrite.py"
 CALLBACK = """import re
