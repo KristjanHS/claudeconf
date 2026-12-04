@@ -1,0 +1,29 @@
+# Example per-repo manifest for rewrite.py / gate.py (--manifest). Every value here is invented.
+# Keep real manifests outside the repo they describe; pass them by path.
+
+# repo name; the runner's default --out is <tmp>/sanitize/<repo>.git (required)
+repo = "example-app"
+# publish tier label: "A" or "B" (required; "C" is an export, not a rewrite, and is refused)
+tier = "A"
+# env var holding the companion root that companion_paths resolve under (required with companion_paths)
+companion_var = "EXAMPLE_APP_COMPANION"
+# git mailmap applied by the rewrite, path relative to this manifest's directory (optional)
+mailmap = "example-app.mailmap"
+# repo-relative path globs dropped from every commit (optional, default [])
+drop_paths = ["notes/scratch.md", "exports/*.xlsx"]
+# repo-relative paths that must exist under $companion_var before the rewrite; also dropped (optional, default [])
+companion_paths = ["data/raw.csv"]
+# also apply the global --rewrites list after [[replace]] (optional, default true; true needs --rewrites)
+global_rewrites = true
+
+# regex -> replacement over file contents, commit messages, file names and ref names (optional, repeatable)
+[[replace]]
+pattern = '(?i)examplecorp'
+with = 'REDACTED'
+
+# a known-benign gate hit to accept: step + rule + path glob must all match; reason is required (optional, repeatable)
+[[accept]]
+step = "denylist"
+rule = "ipv4"
+path = "docs/network-example.md"
+reason = "documentation-range IP in an example config"

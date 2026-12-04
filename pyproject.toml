@@ -1,6 +1,13 @@
-# Minimal config so `pytest` discovers the hook test suite from the repo root.
-# This repo is a curated config catalog, not a packaged library — the only
-# Python here is the .claude/hooks/*.py scripts, and `tests/` exercises them so
+# Minimal config so `pytest` discovers the test suites from the repo root.
+# This repo is a curated config catalog, not a packaged library: `tests/`
+# exercises the .claude/hooks/*.py scripts and repo tooling, and
+# `scripts/sanitize/tests/` exercises the synced sanitation gate, so
 # regressions are caught in-repo instead of with throwaway scripts in /tmp.
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "scripts/sanitize/tests"]
+# Both suites have a top-level conftest.py. The default import mode files each
+# under the module name `conftest`, so `from conftest import REPO_ROOT` in tests/
+# would get the sanitize one. importlib mode gives each conftest a unique name;
+# pythonpath keeps the plain `conftest` and `fixture` imports resolving.
+addopts = "--import-mode=importlib"
+pythonpath = ["tests", "scripts/sanitize/tests"]

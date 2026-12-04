@@ -1,0 +1,15 @@
+repo = "fixture"
+tier = "A"
+drop_paths = ["notes.md", "data.xlsx", "data.bak"]
+
+[[replace]]
+pattern = '(api_key = ")[0-9a-f]{32}"'
+with = '\1REDACTED"'
+
+[[replace]]
+pattern = '/(?:home|Users)/[A-Za-z0-9._-]+/'
+with = 'REDACTED/'
+
+[[replace]]
+pattern = '(?i)zqfixturecorp'
+with = 'REDACTED'

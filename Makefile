@@ -70,7 +70,7 @@ sync:
 	@python3 scripts/sync_from_dotfiles.py; rc=$$?; \
 	./scripts/check-hardcoded-paths.sh --worktree || rc=1; \
 	if command -v gitleaks >/dev/null 2>&1; then \
-		for d in .claude bin; do [ ! -d "$$d" ] || gitleaks dir --no-banner --redact "$$d" || rc=1; done; \
+		for d in .claude bin scripts; do [ ! -d "$$d" ] || gitleaks dir --no-banner --redact "$$d" || rc=1; done; \
 	else \
 		echo "WARNING: gitleaks not installed — skipping credential scan." >&2; \
 	fi; \

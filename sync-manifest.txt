@@ -79,3 +79,16 @@ bin/bin/repo-fetch <- bin/bin/repo-fetch
 bin/bin/repo-adopt <- bin/bin/repo-adopt
 bin/bin/repo-inspect <- bin/bin/repo-inspect
 bin/bin/vendor-guard <- bin/bin/vendor-guard
+scripts/sanitize/gate.py <- scripts/sanitize/gate.py
+scripts/sanitize/rewrite.py <- scripts/sanitize/rewrite.py
+scripts/sanitize/sanitize_lib.py <- scripts/sanitize/sanitize_lib.py
+scripts/sanitize/gitleaks.toml <- scripts/sanitize/gitleaks.toml
+scripts/sanitize/manifest.example.toml <- scripts/sanitize/manifest.example.toml
+scripts/sanitize/tests/conftest.py <- scripts/sanitize/tests/conftest.py
+scripts/sanitize/tests/fixture.py <- scripts/sanitize/tests/fixture.py
+scripts/sanitize/tests/fixture-terms.txt <- scripts/sanitize/tests/fixture-terms.txt
+scripts/sanitize/tests/fixture.toml <- scripts/sanitize/tests/fixture.toml
+scripts/sanitize/tests/fixture-rewrites.tsv <- scripts/sanitize/tests/fixture-rewrites.tsv
+scripts/sanitize/tests/test_gate.py <- scripts/sanitize/tests/test_gate.py
+scripts/sanitize/tests/test_rewrite.py <- scripts/sanitize/tests/test_rewrite.py
+scripts/sanitize/tests/test_manifest.py <- scripts/sanitize/tests/test_manifest.py
