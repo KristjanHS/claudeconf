@@ -56,7 +56,7 @@ Two trails, each plan → build → the review fix that corrected it:
   a month; review caught a seal that a late restart could falsify.
 - [transcribe-offline](https://github.com/KristjanHS/transcribe-offline), hardening an offline
   transcriber. [Plan](https://github.com/KristjanHS/transcribe-offline/blob/main/docs/plans/archive/2026-09-27-security-critique-todo.md),
-  build [`1137856`](https://github.com/KristjanHS/transcribe-offline/commit/1137856), fix
+  build [`3d08dd8`](https://github.com/KristjanHS/transcribe-offline/commit/3d08dd8), fix
   [`1deb918`](https://github.com/KristjanHS/transcribe-offline/commit/1deb918). When deleting a
   mismatched `uv.exe` failed, its post-check was skipped too, so an unverified `uv.exe` ran.
 

@@ -262,7 +262,9 @@ def test_skill_local_cite_is_not_dangling(repos, capsys):
         },
     )
     run(root)
-    assert "dangling cite references/tips.md" not in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "dangling cite references/tips.md" not in out
+    assert "dangling cite references/unpub.md" in out
 
 
 # --- --check --------------------------------------------------------------
