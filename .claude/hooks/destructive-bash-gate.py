@@ -535,7 +535,10 @@ def write_targets(argv: list[str]) -> tuple[list[str], list[str]]:
     if cmd in TARGET_DIR_VERBS:
         tdir = _target_dir(args)
         if tdir is not None:
-            return targets + [tdir], [a for a in pos if a != tdir]
+            # trailing "/" marks it a directory even when it doesn't exist on disk
+            # '' stays '' (unresolvable), not '/'
+            tdir_marked = tdir.rstrip("/") + "/" if tdir else tdir
+            return targets + [tdir_marked], [a for a in pos if a != tdir]
     if cmd in ("rm", "tee", "truncate") or (cmd == "sed" and any(map(_sed_i, flags))):
         targets += pos
     elif cmd in COPY_VERBS and pos:
@@ -594,7 +597,9 @@ def make_asker(
             if p is None:
                 continue
             cands = {p, os.path.realpath(p)}
-            if os.path.isdir(p):  # written path is a child: the copied name, or any
+            # A dir by syntax (`dir/`, `-t dir`) or on disk: the written path is a child —
+            # the copied name, or any. Syntax first: in a linked worktree `.git` is a file.
+            if t.endswith("/") or os.path.isdir(p):
                 kids = [os.path.basename(s.rstrip("/")) for s in sources] + ["_"]
                 cands |= {os.path.join(c, k) for c in list(cands) for k in kids}
             for c in sorted(cands):
