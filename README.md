@@ -79,6 +79,8 @@ fires. The table is generated from the repo, and `make test` fails when it goes 
 Regenerate: `python3 scripts/context_cost.py --readme README.md`
 <!-- context-cost:end -->
 
+More: [delivery process](docs/delivery-process.md), [guardrails](docs/guardrails.md) and [measurements](docs/measurements/README.md).
+
 ## Costs and limits
 
 - Every Bash call runs six hooks (four before, two after). Each took 26–54 ms across four runs of
@@ -121,12 +123,12 @@ Review caught both, and [docs/system.md](docs/system.md) walks through that loop
 
 - [crash-dash](https://github.com/KristjanHS/crash-dash), a daily market-danger gauge, live ([app](https://crash-dash-pearl.vercel.app))
 - [transcribe-offline](https://github.com/KristjanHS/transcribe-offline) (51 tests, 11 releases)
-- [my-vector](https://github.com/KristjanHS/my-vector), a wire-pod fork (609 tests added)
-- [stt-faster](https://github.com/KristjanHS/stt-faster) (388 tests, 10 releases)
+- [my-vector](https://github.com/KristjanHS/my-vector), a wire-pod fork (648 tests added)
+- [stt-faster](https://github.com/KristjanHS/stt-faster) (469 tests, 9 releases)
 - [slide-pipeline](https://github.com/KristjanHS/slide-pipeline), Markdown and JSON content to PowerPoint decks
 
-Tests are a static count of `def test_` and `func Test` at HEAD, and releases are `v*` tags, both
-counted by [`scripts/agentic_stats.py`](scripts/agentic_stats.py).
+Tests are a static count of `def test_` and `func Test` at HEAD, counted by
+[`scripts/agentic_stats.py`](scripts/agentic_stats.py). Releases are release tags (`v*` tags, minus tags with no published release).
 
 ## Tests
 

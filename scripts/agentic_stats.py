@@ -9,14 +9,8 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
-import io
-import json
-import re
-import shutil
 import subprocess
 import sys
-import tarfile
-import tempfile
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -39,10 +33,6 @@ CI_DEFINITION = (
     "workflows triggered on push / pull_request / merge_group;"
     " schedule- or dispatch-only ops jobs excluded"
 )
-LOC_SKIP_LANGS = {"Markdown", "Plain Text", "JSON", "CSV", "SVG", "License"}
-SCC_MISSING = "scc not on PATH — install scc; refusing to report 0 lines"
-PROD_SINCE_RE = re.compile(r"^\d{4}-\d{2}$")
-PROD_DEFINITION = "first production deploy (manual)"
 NOT_TRACKED = "not tracked"
 LIST_KEYS = {"langs", "exclude", "release_pattern", "release_exclude"}
 BOOL_KEYS = {"hub"}
@@ -54,7 +44,6 @@ ALLOWED_KEYS = {
     "release_pattern",
     "release_exclude",
     "adr_glob",
-    "prod_since",
     "upstream_ref",
     "upstream_name",
     "hub",
@@ -63,7 +52,7 @@ ALLOWED_KEYS = {
 ABSENT = "—"
 BLOCK_MARKERS = ("<!-- agentic-stats:start -->", "<!-- agentic-stats:end -->")
 HUB_MARKERS = ("<!-- agentic-portfolio:start -->", "<!-- agentic-portfolio:end -->")
-HUB_COLS = ["Tests", "CI gates", "ADRs", "Releases", "Lines", "In prod since"]
+HUB_COLS = ["Tests", "CI gates", "ADRs", "Releases"]
 
 
 class InputError(Exception):
@@ -79,7 +68,6 @@ class Repo:
     release_pattern: list[str] = field(default_factory=list)
     release_exclude: list[str] = field(default_factory=list)
     adr_glob: str | None = None
-    prod_since: str | None = None
     upstream_ref: str | None = None
     upstream_name: str | None = None
     hub: bool = False
@@ -147,12 +135,9 @@ def load_config(path: Path) -> list[Repo]:
             raise InputError(
                 f"{entry['name']}: unknown lang(s) {bad}; known: {sorted(LANGS)}"
             )
-        prod = entry.get("prod_since")
-        if prod is not None and not (
-            isinstance(prod, str) and PROD_SINCE_RE.match(prod)
-        ):
+        if entry.get("upstream_ref") and not langs:
             raise InputError(
-                f"{entry['name']}: prod_since must be 'YYYY-MM', got {prod!r}"
+                f"{entry['name']}: upstream_ref needs langs (the delta is a test count)"
             )
         fields = {k: v for k, v in entry.items() if k != "path"}
         repos.append(Repo(path=repo_path, **fields))
@@ -186,13 +171,6 @@ def tests_definition(langs: list[str], exclude: list[str]) -> str:
     return (
         f"static count: lines matching {'; '.join(parts)} at HEAD,"
         f" excl. {_excl(exclude)}; `.each`/parametrized cases count once"
-    )
-
-
-def loc_definition(exclude: list[str]) -> str:
-    return (
-        "scc code lines (no blanks/comments) at HEAD,"
-        f" excl. docs/data formats, {_excl(exclude)}"
     )
 
 
@@ -243,43 +221,6 @@ def count_adrs(repo: Path, adr_glob: str) -> int:
     return sum(1 for n in names if fnmatch.fnmatchcase(n, adr_glob))
 
 
-def count_loc(repo: Path, exclude: list[str], rev: str = "HEAD") -> int:
-    scc = shutil.which("scc")
-    if scc is None:
-        raise InputError(SCC_MISSING)
-    excludes = [f":(exclude){p}" for p in DEFAULT_EXCLUDE + exclude]
-    archive = _git(
-        repo, "archive", "--format=tar", rev, "--", ".", *excludes, text=False
-    )
-    if archive.returncode != 0:
-        raise InputError(
-            f"git archive failed in {repo}: {archive.stderr.decode().strip()}"
-        )
-    with tempfile.TemporaryDirectory() as tmp:
-        try:
-            with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
-                # symlinks carry no code lines; an absolute target would trip filter="data"
-                files = [m for m in tar.getmembers() if not m.issym()]
-                tar.extractall(tmp, members=files, filter="data")
-        except tarfile.TarError as e:
-            raise InputError(f"cannot unpack git archive of {repo}: {e}") from e
-        res = subprocess.run(
-            [scc, "--format", "json", "--no-cocomo", tmp],
-            capture_output=True,
-            text=True,
-        )
-    if res.returncode != 0:
-        raise InputError(f"scc failed on {repo}: {res.stderr.strip()}")
-    try:
-        return sum(
-            lang["Code"]
-            for lang in json.loads(res.stdout)
-            if lang["Name"] not in LOC_SKIP_LANGS
-        )
-    except (ValueError, KeyError, TypeError) as e:
-        raise InputError(f"unexpected scc output on {repo}: {e!r}") from e
-
-
 def _upstream_delta(repo: Repo, count) -> str:
     """`count(rev)` at HEAD, or `+N over <upstream>` when the repo sets upstream_ref."""
     if not repo.upstream_ref:
@@ -316,12 +257,6 @@ def collect(repo: Repo) -> list[Row]:
             str(count_adrs(repo.path, repo.adr_glob)) if repo.adr_glob else ABSENT,
             f"files matching `{repo.adr_glob}`" if repo.adr_glob else NOT_TRACKED,
         ),
-        Row(
-            "Lines",
-            _upstream_delta(repo, lambda rev: count_loc(repo.path, repo.exclude, rev)),
-            loc_definition(repo.exclude) + delta_note,
-        ),
-        Row("In prod since", repo.prod_since or ABSENT, PROD_DEFINITION),
     ]
 
 
