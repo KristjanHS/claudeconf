@@ -87,7 +87,7 @@ if a page stops stating its figure. I don't measure delivery speed or defect rat
 | Share of the bill that is cache reads | 35.1% | [cost model](docs/measurements/context-cost-model.md) |
 | A token once it enters context, vs its list price | ~2.6x | [cost model](docs/measurements/context-cost-model.md) |
 | Summing usage per record instead of per request | inflates totals ~3.4x | [double-counting trap](docs/measurements/usage-double-counting-trap.md) |
-| Deferred tool schemas: saving vs cache penalty | at least ~6x | [deferred tools](docs/measurements/deferred-tools-net-measurement.md) |
+| Deferred tool schemas: saving vs cache penalty | at least ~6x at the central footprint estimate (range ~2.5x–10x) | [deferred tools](docs/measurements/deferred-tools-net-measurement.md) |
 | Batching independent tool calls (projected, not tested) | ~16% of the bill | [cost model](docs/measurements/context-cost-model.md) |
 | Bundled `/code-review` vs a plain fresh reviewer | no more findings, ~14× the tokens | [delivery process](docs/delivery-process.md#what-is-measured) |
 
@@ -130,14 +130,17 @@ Some of what the agent got wrong was in the checks themselves, like a leak gate 
 and exited 0 when git failed ([`2ad3e5a`](https://github.com/KristjanHS/claudeconf/commit/2ad3e5a))
 and a doc-link checker that missed slug and code-fence cases ([`e88574e`](https://github.com/KristjanHS/claudeconf/commit/e88574e)).
 
-**What a human verified.** I chose the reviewer from a
-[benchmark](.claude/references/subagent-dispatch.md#code-review-dispatch--evidence), and a new check
-ships with a red demo, where I break the line it guards and watch it fail ([delivery process](docs/delivery-process.md)).
+**What a human verified.** Mostly decisions, not output. The plans record my rulings on scope and
+wording ([example](docs/plans/archive/2026-11-25-docs-trim.md)), and that plan also has me eyeball the
+statusline GIF. Checking the output is the job of the gates and the reviewer agent below.
 
 **How it is checked.** Each stage's commits go to a fresh reviewer that reads the diff but not the
-reasoning behind it. Review caught both bugs above, and [docs/system.md](docs/system.md) walks through
-that loop. The git hooks in [`hooks/`](hooks/) scan for secrets and private paths at commit and push,
-and CI re-runs `make test` and gitleaks on the server ([Tests](#tests)).
+reasoning behind it, a setup picked from a
+[benchmark](.claude/references/subagent-dispatch.md#code-review-dispatch--evidence). Review caught both
+bugs above, and [docs/system.md](docs/system.md) walks through that loop. A new check ships with a red
+demo: the line it guards is broken on purpose, and the check has to fail before it counts
+([delivery process](docs/delivery-process.md)). The git hooks in [`hooks/`](hooks/) scan for secrets
+and private paths at commit and push, and CI re-runs `make test` and gitleaks on the server ([Tests](#tests)).
 
 ## Built with it
 

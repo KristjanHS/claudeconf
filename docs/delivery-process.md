@@ -52,7 +52,7 @@ What a session learns goes back into the rules through [`retro`](../.claude/skil
 and [`reflect`](../.claude/skills/reflect/SKILL.md).
 
 All five steps lean on the same rule, which is that a check must be able to fail. A new check ships
-with a red demo, where I break the line it guards and watch it fail ([system.md](system.md),
+with a red demo: the line it guards is broken on purpose, and the check has to fail before it counts ([system.md](system.md),
 [`rules/testing.md`](../.claude/rules/testing.md)).
 
 ## The guardrail layers
@@ -78,7 +78,7 @@ instruction. And this repo publishes no deny rules, so you have to write that la
   ([`scripts/context_cost.py`](../scripts/context_cost.py)).
 - The README's [Costs and limits](../README.md#costs-and-limits) section gives the per-call hook
   overhead, timed by [`scripts/time-hooks.sh`](../scripts/time-hooks.sh).
-- I chose the reviewer from a benchmark. The bundled `/code-review` found no more than a plain
+- The reviewer setup comes from a benchmark. The bundled `/code-review` found no more than a plain
   fresh subagent and used about 14× the tokens
   ([evidence](../.claude/references/subagent-dispatch.md#code-review-dispatch--evidence)).
 - [system.md](system.md#review-loop-catch-what-slips-past-the-gates) links two public trails where

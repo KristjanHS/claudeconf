@@ -49,7 +49,7 @@ These invalidated my first three passes. Check for them before you trust any num
 2. **Content is split across those records.** It isn't duplicated, so summing block content is safe. Only
    `usage` is duplicated. Get this backwards and you make the opposite error.
 3. **Reasoning is not on disk.** Thinking blocks are saved with an empty text field and only a
-   signature. Every thinking block I checked held zero characters, yet reasoning is 73% of reported
+   signature. Every thinking block checked held zero characters, yet reasoning is 73% of reported
    output tokens. So never estimate output cost from transcript text.
 4. **Large tool results are offloaded** to a `tool-results/` folder next to the session. The inline
    block is a pointer.

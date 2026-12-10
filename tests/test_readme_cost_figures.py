@@ -1,4 +1,9 @@
-"""Every figure in README's hand-kept cost table is still stated by the page its row links."""
+"""README's hand-kept cost table says exactly what its linked pages say.
+
+Each expected row pins the README's metric and figure cells verbatim (so a swapped number or a flipped
+qualifier fails) and, for its source page, the context the figure is copied from, figure and unit
+together (whitespace-normalised). The README must carry exactly these rows, in this order.
+"""
 
 from __future__ import annotations
 
@@ -8,8 +13,61 @@ from pathlib import Path
 from conftest import REPO_ROOT
 
 END_MARKER = "<!-- context-cost:end -->"
-FIGURE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?:%|x|×)?")
 LINK = re.compile(r"\]\(([^)#]+)(?:#[^)]*)?\)")
+
+COST_MODEL = "docs/measurements/context-cost-model.md"
+# (metric cell, figure cell, linked page, contexts the page must state)
+EXPECTED = [
+    (
+        "Share of the bill that is cache reads",
+        "35.1%",
+        COST_MODEL,
+        ("| Line item | Share of cost |", "| cache read | 35.1% |"),
+    ),
+    (
+        "A token once it enters context, vs its list price",
+        "~2.6x",
+        COST_MODEL,
+        ("A token costs about 2.6x its list price once it enters context",),
+    ),
+    (
+        "Summing usage per record instead of per request",
+        "inflates totals ~3.4x",
+        "docs/measurements/usage-double-counting-trap.md",
+        ("summing usage records inflates token totals about 3.4x",),
+    ),
+    (
+        "Deferred tool schemas: saving vs cache penalty",
+        "at least ~6x at the central footprint estimate (range ~2.5x–10x)",
+        "docs/measurements/deferred-tools-net-measurement.md",
+        (
+            "| Schema footprint `F` | Benefit to cost, at least |",
+            "| 2,000 tokens | ~2.5x |",
+            "| 5,000 tokens (central) | ~6x |",
+            "| 8,000 tokens | ~10x |",
+            "a footprint I estimated and didn't measure",
+        ),
+    ),
+    (
+        "Batching independent tool calls (projected, not tested)",
+        "~16% of the bill",
+        COST_MODEL,
+        (
+            "| Batch independent tool calls into one request | ~16% of the bill |",
+            "I projected the lever sizes; I didn't test them.",
+        ),
+    ),
+    (
+        "Bundled `/code-review` vs a plain fresh reviewer",
+        "no more findings, ~14× the tokens",
+        "docs/delivery-process.md",
+        ("found no more than a plain fresh subagent and used about 14× the tokens",),
+    ),
+]
+
+
+def norm(text: str) -> str:
+    return " ".join(text.split())
 
 
 def table_rows(readme: str) -> list[list[str]]:
@@ -22,27 +80,30 @@ def table_rows(readme: str) -> list[list[str]]:
     return [[c.strip() for c in ln.strip("|").split("|")] for ln in rows[1:]]
 
 
-def stale_figures(readme: str, root: Path) -> list[str]:
+def table_problems(readme: str, root: Path) -> list[str]:
+    rows = table_rows(readme)
+    if len(rows) != len(EXPECTED):
+        return [f"README has {len(rows)} cost rows, expected {len(EXPECTED)}"]
     problems = []
-    for metric, figure, source in table_rows(readme):
+    for (metric, figure, source), (want_metric, want_figure, page, contexts) in zip(
+        rows, EXPECTED
+    ):
+        if [metric, figure] != [want_metric, want_figure]:
+            problems.append(
+                f"row {metric!r} | {figure!r} != {want_metric!r} | {want_figure!r}"
+            )
         link = LINK.search(source)
-        figures = FIGURE.findall(figure)
-        if not link or not figures:
-            problems.append(f"{metric}: needs a figure and a source link")
-            continue
-        page = (root / link.group(1)).read_text(encoding="utf-8")
-        for fig in figures:
-            if not re.search(rf"(?<![\d.]){re.escape(fig)}(?!\d)", page):
-                problems.append(f"{metric}: {fig} not in {link.group(1)}")
+        if not link or link.group(1) != page:
+            problems.append(f"{want_metric}: source link is not {page}")
+        text = norm((root / page).read_text(encoding="utf-8"))
+        problems += [
+            f"{page} no longer says {c!r}" for c in contexts if norm(c) not in text
+        ]
     return problems
 
 
-def test_cost_table_has_rows() -> None:
-    assert len(table_rows((REPO_ROOT / "README.md").read_text(encoding="utf-8"))) >= 3
-
-
-def test_cost_figures_match_source_pages() -> None:
+def test_cost_table_matches_expected_rows_and_sources() -> None:
     assert (
-        stale_figures((REPO_ROOT / "README.md").read_text(encoding="utf-8"), REPO_ROOT)
+        table_problems((REPO_ROOT / "README.md").read_text(encoding="utf-8"), REPO_ROOT)
         == []
     )
