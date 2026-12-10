@@ -79,7 +79,7 @@ fires. The table is generated from the repo, and `make test` fails when it goes 
 Regenerate: `python3 scripts/context_cost.py --readme README.md`
 <!-- context-cost:end -->
 
-More: [delivery process](docs/delivery-process.md), [guardrails](docs/guardrails.md) and [measurements](docs/measurements/README.md).
+More: [delivery process](docs/delivery-process.md), [guardrails](docs/guardrails.md), [measurements](docs/measurements/README.md) and an [AI code-debt taxonomy](docs/ai-debt/README.md).
 
 ## Costs and limits
 

@@ -47,6 +47,8 @@ First tagged release. Everything below is in it.
 - A short README, with `docs/system.md` for how the pieces connect, `docs/catalog.md` for every piece,
   and `ADOPT.md` for copying them into your own setup.
 - `docs/delivery-process.md` and `docs/guardrails.md`.
+- `docs/ai-debt/`: a taxonomy of the code debt coding agents leave behind, with evidence, detection and
+  fix safety per type, plus the first-round research behind it.
 
 ### Publish gate and CI
 
