@@ -25,6 +25,7 @@ def public_docs() -> list[Path]:
     return [
         REPO_ROOT / "README.md",
         REPO_ROOT / "ADOPT.md",
+        REPO_ROOT / "CHANGELOG.md",
         *sorted((REPO_ROOT / "docs").glob("*.md")),
     ]
 

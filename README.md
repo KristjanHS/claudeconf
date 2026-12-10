@@ -6,7 +6,7 @@ How I keep coding-agent output trustworthy: the rules, hooks, gates and review l
 [![Tests](https://github.com/KristjanHS/claudeconf/actions/workflows/tests.yml/badge.svg)](https://github.com/KristjanHS/claudeconf/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-[System](docs/system.md) · [Catalog](docs/catalog.md) · [Adopt](ADOPT.md)
+[System](docs/system.md) · [Catalog](docs/catalog.md) · [Adopt](ADOPT.md) · [Changelog](CHANGELOG.md)
 
 ![Statusline filling toward the session's token budget](docs/statusline.gif)
 
@@ -134,7 +134,7 @@ Tests are a static count of `def test_` and `func Test` at HEAD, counted by
 
 `make test` runs shellcheck and ruff, the pytest suite, a private-path scan, a drift check of the
 synced files against the source repo, and a staleness check on the measured-cost table. The drift
-check skips when the source repo isn't on disk. CI runs pytest on pushes to `main` and on pull
+check skips when the source repo isn't on disk. CI runs `make test` on pushes to `main` and on pull
 requests, and gitleaks on every push and pull request.
 
 MIT licensed. Written by [Kristjan](https://github.com/KristjanHS).
