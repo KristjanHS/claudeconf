@@ -1,4 +1,4 @@
-"""Public docs (README.md, ADOPT.md, docs/*.md — not docs/plans) carry no "fold"
+"""Public docs (README.md, ADOPT.md, CHANGELOG.md, docs/*.md — not docs/plans) carry no "fold"
 wording and no private term.
 
 Terms come from `$DOTFILES/claudeconf-publish/private-terms.txt`
