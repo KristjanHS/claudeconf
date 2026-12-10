@@ -109,3 +109,56 @@ python3 scripts/sanitize/rewrite.py --manifest ~/private/app.toml --denylist ~/p
 ```
 
 Lines ending in `: not installed` are not hits.
+
+## 7. Rolling it out to a team
+
+For a lead bringing these pieces to a team. Guardrails and the review loop go in before anything that
+makes the agent do more. This setup hasn't been run with a team
+([delivery-process.md](docs/delivery-process.md#limits)), so treat the order below as a starting point.
+
+### First-week checklist
+
+Start with one pilot repo and the one or two people working in it. Widen only once the list holds there.
+
+1. **Guard hooks (step 3).** Install `destructive-bash-gate.py` with `ask_paths.py`, then the fetch and
+   upstream gates as a set. Smoke-test each one. The published `permissions.deny` list is empty, so write
+   the pilot's own ([guardrails.md](docs/guardrails.md#deny-rules-and-instructions)).
+2. **CI secret scan.** Add [`gitleaks.yml`](.github/workflows/gitleaks.yml) to the pilot repo. A local
+   skip can't reach it.
+3. **Review loop.** Copy [`code-reviewer.md`](.claude/agents/code-reviewer.md) with the other agent pins
+   that `agent-model-pin-gate.py` checks (step 3). Each finished change goes to a fresh reviewer that gets
+   the plan and the diff, not the author's reasoning ([delivery-process.md](docs/delivery-process.md#the-loop)).
+4. **Budget and statusline (step 4).** Everyone in the pilot runs the statusline. If you use
+   `impag-budget-check.py`, keep its hard stop equal to the yellow mark.
+5. **One shared `CLAUDE.md` skeleton (step 1).** One References section and one Rules Index for the pilot
+   repo, with path-gated rules under it (step 2). Personal preferences stay in each person's own config.
+6. **Skills last (step 5).** Add them one at a time, starting with the ones your plans use: `impag` or
+   `qimpag` runs a plan stage by stage and hands each stage to the reviewer.
+7. **Review the week.** Go through the table below with the pilot people, fix what blocked valid work,
+   then take the same list to the next repo.
+
+### What to measure
+
+Each of these can be collected without new tooling. Compare per stage or per task, not per week.
+
+| Measure | How to get it | Explained in |
+|---|---|---|
+| Review findings per stage, by severity | Tally Critical, Important and Suggestions from each `code-reviewer` report | [system.md](docs/system.md#review-loop-catch-what-slips-past-the-gates) |
+| New checks shown to fail | Share of new tests or gates where the author broke the guarded line and watched the check go red | [`rules/testing.md`](.claude/rules/testing.md), [delivery-process.md](docs/delivery-process.md#the-loop) |
+| Gate blocks, and blocks of valid work | Note each hook refusal as it happens. The bloat gate also logs to `~/.claude/state/docs-bloat-blocks.log` | [guardrails.md](docs/guardrails.md), [hooks README](.claude/hooks/README.md#docs-bloat-gatepy) |
+| CI catches the local hooks missed | Failed `gitleaks.yml` or `tests.yml` runs on a push that passed the local hooks | [guardrails.md](docs/guardrails.md#ci-and-the-test-suite) |
+| Hook overhead per Bash call | `scripts/time-hooks.sh` from a clone of this repo, on each machine | [README](README.md#costs-and-limits) |
+| Runs that reached the budget hard stop | Share of plan runs where the governor's `WRAP UP` note fired | [README](README.md#the-budget-governor) |
+| Context cost per request | Cache-read to cache-write ratio and startup floor from `~/.claude/projects/<project>/*.jsonl`, deduped by request id | [context-cost-model.md](docs/measurements/context-cost-model.md#reproducing-this), [usage-double-counting-trap.md](docs/measurements/usage-double-counting-trap.md) |
+
+### What not to conclude from a first week
+
+- No blocks doesn't mean nothing was risky. Python hooks other than the destructive gate exit 0 on an
+  internal error, so re-run the smoke tests before trusting a quiet log.
+- Fewer review findings can mean smaller changes or a weaker review, not better code.
+- Nothing here measures speed or defect rates ([delivery-process.md](docs/delivery-process.md#what-is-measured)).
+  The [DORA 2025 report](https://dora.dev/research/2025/dora-report/) finds AI amplifies the practice a
+  team already has, so judge the guardrails, not the output volume.
+- Cost shares from one person's transcripts don't transfer to another's
+  ([context-cost-model.md](docs/measurements/context-cost-model.md#what-this-does-not-show)).
+- A passing smoke test proves a piece is wired, not that the work got better.

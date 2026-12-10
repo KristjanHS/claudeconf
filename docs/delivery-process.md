@@ -88,7 +88,8 @@ I don't measure delivery speed or defect rates, and nothing here claims either.
 
 ## What a team would copy first
 
-[ADOPT.md](../ADOPT.md) gives the order and a smoke test per step. For a team I'd start with three:
+[ADOPT.md](../ADOPT.md) gives the order and a smoke test per step, and its
+[§7](../ADOPT.md#7-rolling-it-out-to-a-team) has a first-week checklist. For a team I'd start with three:
 
 1. The fresh-context reviewer, [`code-reviewer.md`](../.claude/agents/code-reviewer.md). It's one
    file, and it changes who checks the work.
