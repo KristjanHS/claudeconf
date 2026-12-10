@@ -4,7 +4,7 @@ Copy the block below to `docs/plans/<date>-ai-debt-sweep.md`; fill `<…>`. `qim
 headers with `Stage N.M` slices.
 
 - Stage order = rank order ([catalog.md](catalog.md) tiers), with `barrel-files` before dead-code, cycle and move stages.
-- Slice (R8): 1 class, ≤10 files / ~300 changed lines, split by directory; each = fix + guard + gate.
+- Slice: 1 class, ≤10 files / ~300 changed lines, split by directory; each = fix + guard + gate.
 - `<skill>` = `~/.claude/skills/ai-debt-sweep`.
 
 ````markdown
@@ -32,7 +32,7 @@ Status: OPEN. Census: `docs/plans/<date>-ai-debt-sweep.census.json` @ `<BASE sha
 
 ## Hand-offs
 
-- `security-reviewer`: <class, file:line list>.
+- Security review (e.g. a `security-reviewer` skill if you have one): <class, file:line list>.
 
 ## Stage <N> — <class> (tier <t>)
 
@@ -60,7 +60,7 @@ Status: OPEN. Census: `docs/plans/<date>-ai-debt-sweep.census.json` @ `<BASE sha
 3. Suite green; sample 15 diffs for any fixer not labelled safe (`prefer-includes` flips `NaN`).
 4. Every custom rewrite rule (ast-grep) ships with a must-fail fixture.
 
-## Refactor gate (R16)
+## Refactor gate
 
 1. Clean tree, suite green, `BASE=$(git rev-parse HEAD)`.
 2. Characterize: `toMatchSnapshot` / `toMatchFileSnapshot` of each touched function over the repo's fixtures,
@@ -73,7 +73,7 @@ Status: OPEN. Census: `docs/plans/<date>-ai-debt-sweep.census.json` @ `<BASE sha
 6. Formatter pass; rename engine placeholders (`newFunction`) via LS rename.
 7. Type-check; revert the site on any new diagnostic.
 8. Tests read-only: fakegreen@0.1.0 `--diff` on the slice diff; any test-file hunk → stop and ask.
-9. `git diff -U0 $BASE | python3 <skill>/scripts/removed_guards.py`; a flag = revert unless its atom is R7-approved.
+9. `git diff -U0 $BASE | python3 <skill>/scripts/removed_guards.py`; a flag = revert unless a Rulings-table entry approves its atom.
 10. Surface check: no new export, public signature or file except a move target (`git diff --stat`).
 11. Differential: old module → `zz_old.<ext>`; shim runs `old(...structuredClone(args))` vs `new(...args)` with
     `isDeepStrictEqual`; direct test file re-pointed at the shim. Pure Python: CrossHair `diffbehavior`. Delete before commit.

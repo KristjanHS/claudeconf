@@ -1,4 +1,4 @@
-"""D.2d Python adapters: basedpyright, deptry, grimp, astgrep-py + the project-env builder."""
+"""Python adapters: basedpyright, deptry, grimp, astgrep-py + the project-env builder."""
 
 import fcntl
 import hashlib

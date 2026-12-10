@@ -1,10 +1,10 @@
 # Tools — TypeScript / JavaScript
 
-`$T` = `~/.cache/ai-debt-sweep/tools-<lockhash>/node_modules/.bin` (R18; `npm ci` once from the bundled `tools/package.json`).
+`$T` = `~/.cache/ai-debt-sweep/tools-<lockhash>/node_modules/.bin` (`npm ci` once from the bundled `tools/package.json`).
 Missing tool → skipped-adapter row, never a silent 0. Every command runs from the target repo root.
 
-`B*` / `C-B*` = the per-family studies behind this skill; shipped probes live in `<skill>/scripts/` and `<skill>/tools/`, "not shipped" rows have none.
-Verdict = Stage C on crash-dash; precision = sampled TP/n on an already-swept repo (Stage E fixtures decide recall).
+`B*` / `C-B*` = study tags (legend: [catalog.md](catalog.md)); shipped probes live in `<skill>/scripts/` and `<skill>/tools/`, "not shipped" rows have none.
+`C verdict` = measured on crash-dash (the `C-B*` runs); precision = sampled TP/n on an already-swept repo (the seeded fixtures in `evals/` decide recall).
 
 ## ESLint census — one pass, bundled config
 
@@ -28,12 +28,12 @@ CENSUS_ROOT=$PWD $T/eslint --no-config-lookup -c <skill>/tools/eslint.census.mjs
 | `@typescript-eslint/no-unnecessary-type-assertion` | — | revert fixes `tsc` rejects (TS2322: `(c ? "A" : "B") as Union` in an object literal widens) | KEEP 93% (C-B1); fix 11/15 (C-B4c) | redundant-type-assertion | `--fix` → `tsc` → `fixUnusedIdentifiers`; the one bulk-safe fixer |
 | `…/no-unnecessary-type-conversion` | — | — | KEEP 93% pooled (C-B1) | redundant-type-assertion | review |
 | `…/no-unnecessary-boolean-literal-compare` | — | value read from untyped JSON/DB rows | detect KEEP (C-B1); fix 1/2 (C-B4c) | boolean-literal-compare | review only, never bulk |
-| `…/no-unnecessary-condition` | — | drop msgs containing ``since `<lit> <op> <lit>` ``; `let` assigned in a nested fn; `if (!(CONST op CONST)) throw`; TS-API `.parent` walks; `x.unref?.()` | KEEP 88% w/ exemptions (C-B1), 80% (C-B3) | misplaced-defensiveness, dead-branches | never bulk; R7 ask |
+| `…/no-unnecessary-condition` | — | drop msgs containing ``since `<lit> <op> <lit>` ``; `let` assigned in a nested fn; `if (!(CONST op CONST)) throw`; TS-API `.parent` walks; `x.unref?.()` | KEEP 88% w/ exemptions (C-B1), 80% (C-B3) | misplaced-defensiveness, dead-branches | never bulk; rulings ask |
 | `…/no-unnecessary-template-expression` | — | — | KEEP n=1 (C-B4c) | redundant-type-assertion | `--fix` |
-| `sonarjs/cognitive-complexity` (+ `max-lines-per-function` as the function index, never a finding) | `15` (`tools/eslint.census.mjs`; no core `complexity` / `max-params`) | score parsed from the message → `complexity_finding`; exempt `**/archive/**` (config ignore), `main` in `scripts/**` | KEEP 78%; >25 auto-rank, 16–25 LLM judge, T=15 (C-B4a) | cognitive-complexity (long-function-file = scc, param-sprawl = ast-grep flag-call) | engine (§Refactor) |
+| `sonarjs/cognitive-complexity` (+ `max-lines-per-function` as the function index, never a finding) | `15` (`tools/eslint.census.mjs`; no core `complexity` / `max-params`) | score parsed from the message → `complexity_finding`; exempt `**/archive/**` (config ignore), `main` in `scripts/**` | KEEP 78%; >25 auto-rank, 16–25 LLM judge, T=15 (C-B4a) | cognitive-complexity (long-function-file = scc, param-sprawl = ast-grep flag-call) | engine (§Refactor engine) |
 | `@typescript-eslint/prefer-string-starts-ends-with`, `…/prefer-find`, `unicorn/prefer-array-find`, `unicorn/prefer-includes`, `e18e/prefer-object-has-own` | — | `prefer-includes` on `some(v => v === undefined)` = sparse-array parity check | KEEP borderline 70% (C-B2) | stdlib-reinvention | review |
 | `sonarjs/no-identical-functions`, `sonarjs/no-duplicated-branches` | `[warn, 3]` | — | N/A-0 (fixture fires) (C-B2) | copy-paste-clones (in-file) | — |
-| `sonarjs/no-duplicate-string`, `@typescript-eslint/no-magic-numbers` | threshold 3; B2 opts | typed literals, `scripts/`, goldens, platform vocabulary, <3-letter-word strings; numbers ≥1000 or `_`-grouped only | 47% / 27% → LLM-judge hint list only (C-B2) | magic-literals | R7 |
+| `sonarjs/no-duplicate-string`, `@typescript-eslint/no-magic-numbers` | threshold 3; not in the bundled config (TS magic-literals = census not-built row) | typed literals, `scripts/`, goldens, platform vocabulary, <3-letter-word strings; numbers ≥1000 or `_`-grouped only | 47% / 27% → LLM-judge hint list only (C-B2) | magic-literals | rulings ask |
 | `@eslint-community/eslint-comments/require-description` | — | — | KEEP 2/2, low confidence (C-B5) | check-weakening | — |
 | `@typescript-eslint/no-shadow` | `{ ignoreOnInitialization: true }` | — | KEEP 87% (C-B6) | shadowed-variable | rename |
 | `@typescript-eslint/no-deprecated` | — | — | KEEP n=1 (C-B7) | deprecated-api | — |
@@ -48,7 +48,7 @@ Outside the census pass:
 |---|---|---|---|
 | unused directives | project's own config: `npx eslint -f json --report-unused-disable-directives-severity warn <roots>`; count `suppressedMessages` as the bulk-suppression row | N/A-0 (C-B5); an overlay reports every `disable X` as unused | check-weakening |
 | `eslint-plugin-import-x` `no-cycle` | guard only; needs `importX.flatConfigs.typescript.settings` + `"import-x/resolver-next": [createTypeScriptImportResolver({ project })]`, else a silent 0 | KEEP guard (C-B4d); 3× slower than depcruise | import-cycle |
-| `eslint-plugin-regexp` `no-super-linear-backtracking` | guard only on non-test prod paths; one hand-off row per untrusted-input site | 0/15 ranked (C-B7) | redos-regex → `security-reviewer` |
+| `eslint-plugin-regexp` `no-super-linear-backtracking` | guard only on non-test prod paths; one hand-off row per untrusted-input site | 0/15 ranked (C-B7) | redos-regex → security-review hand-off |
 
 ## Other detectors
 
@@ -64,7 +64,7 @@ Outside the census pass:
 | ast-grep `barrel.pure` / `barrel.impure` | `$T/ast-grep scan -c <skill>/tools/sgconfig.yml --json=stream <files>` (one scan runs every bundled `tools/rules/*.yml`; files = git-listed JS/TS minus tests, archive, build dirs) | auto-fix pure only (fixer: `no-barrel-files/prefer-source-imports`); retire barrels before knip, cycle and move slices | KEEP 1/1 (C-B4d) | barrel-files |
 | `ts-abstraction-probe.mjs` (ts-morph@28.0.0) param-never-passed | `node <tmp>/ts-abstraction-probe.mjs <root>` (copy of `<skill>/tools/`, `node_modules` symlinked to `$T/..`) | ported with porting-note fixes 1–3 + `fn(#i{a,b})` render; non-exempt rows only; `scripts/probe-*` rows say "rank below src/"; sibling-cluster collapse is left to the rank step | KEEP 93% (C-B4b); 117 s | unused-knobs |
 | same probe, other kinds | same run | option-never-passed, always-same-literal → judge context; pass-through → judge pre-filter after `adds-default` + `narrows-arity` exemptions | 22% / 29% / 33% (C-B4b) | unused-knobs, needless-indirection |
-| const-flag | same scan, `tools/rules/const-flag-ts.yml` | default policy keep; R7 ask | KEEP 1/1 (C-B3) | dead-branches |
+| const-flag | same scan, `tools/rules/const-flag-ts.yml` | default policy keep; rulings ask | KEEP 1/1 (C-B3) | dead-branches |
 | flag-call | same scan, `tools/rules/flag-call.yml` (TS/Tsx/JS) → census `flag_findings` | drop `expect(…)`/`.toBe*` callees + test-local helpers; aggregate by resolved definition | KEEP 71% (C-B4a) | param-sprawl (mode-flag) |
 | io-in-loop | same scan, `tools/rules/io-in-loop-{ts,js}.yml` (+ `io-loop-ctx-*` loop-context rule) | `$C` regex `^(this\.)?(client\|supabase\|admin!?\|db\|sb)$` as an ast-grep constraint; census reads the innermost loop: skip `chunk(…)`/`+= N\|*CHUNK\|*BATCH\|*PAGE` headers, `attempt\|tries\|retry` headers, `.range(`/`.in(` bodies, page loops (`page\|cursor\|offset` + `break`), first-success loops (`continue` + `return`); tests and archive never scanned | 7% raw → KEEP w/ exemptions, 1 expected hit (C-B7) | io-in-loop |
 | type-escape ratchet | same scan, `tools/rules/type-escape-ts.yml` (B1 rule minus the `any` arm) → one row per file, `count` = `!` + `as` (delta sums `count`) | count ratchet, never a site list; per-site only untyped DB-client `any` and `JSON.parse(…) as T` | ratchet KEEP; per-site 60% (C-B1) | type-escape |
@@ -74,7 +74,7 @@ Outside the census pass:
 | `private_escape.mjs` (ts-morph) | not shipped (census not-built row) | fixture must-fire test in pytest | N/A-0, fixture 2/2 (C-B4d) | protected-member-access |
 | fakegreen@0.1.0 | slice-diff guard only: `git diff <slice-base> \| $T/fakegreen --diff - --json --fail-on none --min-severity medium` | exclude `.claude/`; `test-focused` in test files only; exempt `describe.runIf(<env var>)`, described `@ts-expect-error`/`eslint-disable-next-line`, coverage rows of deleted files | census DROP 0/15; KEEP as read-only-tests guard (C-B5) | test-gaming, check-weakening |
 
-## Refactor engine (R16 gate)
+## Refactor engine (refactor gate: plan-template.md)
 
 | Step | Invocation / rule | Source |
 |---|---|---|
@@ -83,11 +83,11 @@ Outside the census pass:
 | forbid | never Extract Constant on an `&&`/`\|\|`/`??`/`?:` operand | C-B4c |
 | forbid | never Inline variable into a callback or loop body; check: target refs not nested deeper than the declaration | C-B4c |
 | gate | whole-program pre-emit diagnostics before/after; pre-refactor snapshot characterization; targeted tests | C-B4c, C-B5 |
-| gate | `zz_old.ts` differential: copy the old module, shim `old(...structuredClone(args))` vs `new(...args)` with `isDeepStrictEqual`, repoint the direct test file | C-B4c §Binds |
+| gate | `zz_old.ts` differential: copy the old module, shim `old(...structuredClone(args))` vs `new(...args)` with `isDeepStrictEqual`, repoint the direct test file | C-B4c |
 | gate | `removed_guards.py` on the slice diff; tests read-only via fakegreen | `tools-multi.md` |
 | TS ≥7 (NOT BUILT: census emits a skipped `oxlint` row) | `OXLINT_TSGOLINT_PATH=$T/tsgolint $T/oxlint --type-aware -c <cfg> -f json <roots>` with `"categories":{"correctness":"off"}`; ignores on the CLI or post-filter; ts-morph@28 bundles TS 6 | C-B1 |
 
-## Bundled `tools/package.json` (D.2 creates it from this list)
+## Bundled `tools/package.json` (ships in `<skill>/tools/`)
 
 | Package | Version | Used by |
 |---|---|---|
@@ -119,8 +119,7 @@ Outside the census pass:
 
 | Item | Fix |
 |---|---|
-| knip `duplicates` | `[[{name,line,col,pos}, …], …]` array of arrays; the B3 flat `{name,line}` parse crashes |
-| `census_norm.py` | relativize `filePath` to the repo root (absolute paths join 0 rows in `hotspots.py`) |
+| knip `duplicates` | `[[{name,line,col,pos}, …], …]` array of arrays; a flat `{name,line}` parse crashes |
 | census watermark key | `file::fn@line` (`(anonymous)` collides on `file::fn`, 25 of 188) |
 | `ts-abstraction-probe.mjs` fix 1 | exempt exported callables of a file reached by `await import("<spec>")` |
 | `ts-abstraction-probe.mjs` fix 2 | suppress option-never-passed under a flagged param; skip bags forwarded whole; drop `Config` from the bag regex |

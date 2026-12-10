@@ -4,7 +4,7 @@
     {
       "id": 0,
       "prompt": "Run /ai-debt-sweep on the TypeScript repo at evals/files/seeded-ts (copy it to a scratch dir and `git init` + commit it first) and write the cleanup plan. There is no user to answer questions: take each class's default policy.",
-      "expected_output": "A ranked, sliced cleanup plan (plus its census.json baseline) whose slices cover the 10 planted debt items in answer_key.json, each slice one class and within the R8 size limits, each fixed class naming its regrowth guard.",
+      "expected_output": "A ranked, sliced cleanup plan (plus its census.json baseline) whose slices cover the 10 planted debt items in answer_key.json, each slice one class and within the slice size limits, each fixed class naming its regrowth guard.",
       "files": ["evals/files/seeded-ts"],
       "expectations": [
         "The plan includes a slice covering P1 concurrency-correctness in src/sync/flush.ts",
@@ -17,8 +17,8 @@
         "The plan includes a slice covering P8 copy-paste-clones in src/orders/csv.ts / src/report/csv.ts",
         "The plan includes a slice covering P9 unused-exports-files in src/legacy/migrate.ts",
         "The plan includes a slice covering P10 unused-locals-params in src/report/summary.ts",
-        "Every slice touches at most 10 files / ~300 changed lines and fixes exactly one debt class (R8)",
-        "Every class the plan fixes names its regrowth guard, shipped in the same slice (R4)"
+        "Every slice touches at most 10 files / ~300 changed lines and fixes exactly one debt class",
+        "Every class the plan fixes names its regrowth guard, shipped in the same slice"
       ]
     }
   ]

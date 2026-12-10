@@ -1,4 +1,4 @@
-"""R19 business rule: key = class::file::symbol (<module> at module scope), complexity key = file::fn@line."""
+"""Delta key rule: key = class::file::symbol (<module> at module scope), complexity key = file::fn@line."""
 
 import importlib
 import re

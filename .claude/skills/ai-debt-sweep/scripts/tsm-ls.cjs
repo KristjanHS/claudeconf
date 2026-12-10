@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ts-morph@28 (bundled TS 6) raw-LS refactor driver; ts-morph resolves from the R18 tool cache, never the target.
+// ts-morph@28 (bundled TS 6) raw-LS refactor driver; ts-morph resolves from the pinned tool cache ($T), never the target.
 // usage: node tsm-ls.cjs <tsconfig> <file> <l:c> <endL:c|-> [<refactor> <action>] [--rename NAME] [--dry]
 const crypto = require("crypto");
 const fs = require("fs");

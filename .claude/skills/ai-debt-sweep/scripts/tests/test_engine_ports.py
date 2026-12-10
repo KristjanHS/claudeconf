@@ -1,4 +1,4 @@
-"""D.2c engine ports: removed_guards.py (C-B4c normalisation) + tsm-ls.cjs (ts-morph from the tool cache)."""
+"""Engine ports: removed_guards.py (C-B4c normalisation) + tsm-ls.cjs (ts-morph from the tool cache)."""
 
 import importlib
 import os

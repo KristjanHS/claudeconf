@@ -1,4 +1,4 @@
-"""D.2c shell + Python adapters: recorded tool output -> findings, each with a clean input that must stay empty."""
+"""Shell + Python adapters: recorded tool output -> findings, each with a clean input that must stay empty."""
 
 import importlib
 import shutil

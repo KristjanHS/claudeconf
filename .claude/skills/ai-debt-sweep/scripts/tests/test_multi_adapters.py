@@ -1,4 +1,4 @@
-"""D.2b2 adapters: recorded tool output -> findings, each with a clean input that must stay empty."""
+"""Language-agnostic adapters: recorded tool output -> findings, each with a clean input that must stay empty."""
 
 import importlib
 import re

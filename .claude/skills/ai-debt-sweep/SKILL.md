@@ -10,7 +10,7 @@ Session 1 never edits target code; its only writes are the plan + census JSON (�
 the target but EXECUTES its code (knip plugins load its vite/vitest/eslint configs via jiti; tsc / typescript-eslint
 run its `typescript`) — census only a repo you would run `npm test` in.
 
-Every cut comes from the research behind this skill; `B*` / `C-B*` tags in the references name its per-family studies.
+Every cut comes from per-family studies behind this skill; `B*` / `C-B*` tags in the references are labels only — legend at the top of [catalog.md](references/catalog.md).
 
 | File | Use |
 |---|---|
@@ -54,9 +54,9 @@ python3 <skill>/scripts/census.py <repo> [--stack ts|py|sh|auto] [--since <prior
 | degraded adapter | `meta.adapters.<name>.status = "degraded"` + `degraded` reason (e.g. eslint parse errors in ≥20% of files) — partial; excluded from `--since` deltas |
 
 - Python: the `simplifier` adapter already runs the python-simplifier analyzers and maps their categories per
-  [catalog.md](references/catalog.md) §Python — never run `analyze_all.py` by hand.
+  [catalog.md](references/catalog.md) §Python — never run python-simplifier's `analyze_all.py` by hand.
 - Apply the subtract table; `--since` delta = inflow per class (new keys + count rises), over adapters `ok` in both runs.
-- Security-tier rows → hand off to `security-reviewer` (list them in the plan); never slice them here.
+- Security-tier rows → hand off to a security review (e.g. a `security-reviewer` skill if you have one; list them in the plan); never slice them here.
 
 ## 3. Precision sample
 
@@ -72,7 +72,7 @@ python3 <skill>/scripts/census.py <repo> [--stack ts|py|sh|auto] [--since <prior
 3. Sequence overrides: `barrel-files` before dead-code, `import-cycle` and move slices; dead-code loop runs
    knip `--fix` → unused-locals → knip until stable.
 
-## 5. Rulings (R7)
+## 5. Rulings
 
 - Each class starts at its catalog default policy.
 - ONE batched `AskUserQuestion` round: one question per behavior-changing (`judge+ask`) class, never per
@@ -82,13 +82,13 @@ python3 <skill>/scripts/census.py <repo> [--stack ts|py|sh|auto] [--since <prior
 ## 6. Write the plan
 
 1. `docs/plans/<date>-ai-debt-sweep.md` from [plan-template.md](references/plan-template.md): stages in rank
-   order, slices per R8 (1 class, ≤10 files / ~300 changed lines, split by directory), each = fix + guard + gate.
-2. `docs/plans/<date>-ai-debt-sweep.census.json` = the census output, beside the plan (R12).
+   order, each slice 1 class, ≤10 files / ~300 changed lines, split by directory; each = fix + guard + gate.
+2. `docs/plans/<date>-ai-debt-sweep.census.json` = the census output, beside the plan.
 3. Commit both in the target repo: `git commit -m "docs(plans): ai-debt sweep <date>" -- <plan> <census.json>`.
-4. Print `/qimpag docs/plans/<date>-ai-debt-sweep.md` and, if any security rows, the `security-reviewer` hand-off.
+4. Print `/qimpag docs/plans/<date>-ai-debt-sweep.md` and, if any security rows, the security-review hand-off list.
 
 ## Never
 
-- Use a DROP-listed tool (each `tools-*.md` lists them) or run mutation / Stryker / coverage-context (R16).
+- Use a DROP-listed tool (each `tools-*.md` lists them) or run mutation / Stryker / coverage-context.
 - List sites for a count-ratchet class (`type-escape`); report a class a project guard already owns.
 - Run the ESLint census without `--no-config-lookup -c <bundled> --suppressions-location <{} file> -f json`.

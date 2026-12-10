@@ -1,4 +1,4 @@
-# Regrowth guards (R4)
+# Regrowth guards
 
 Every fixed class lands its guard in the same slice commit. Report-only and hand-off classes ship none.
 
@@ -19,10 +19,10 @@ Every fixed class lands its guard in the same slice commit. Report-only and hand
 
 | Shape | Key / config | Fails when | Classes |
 |---|---|---|---|
-| count ratchet | baseline JSON `{"<class>::<file>::<symbol>": <count>}` (`<module>` at module scope, R19) | a key appears or its count rises | defensiveness, io-in-loop, type-escape, param-sprawl, knobs, families, hist, doc-drift |
+| count ratchet | baseline JSON `{"<class>::<file>::<symbol>": <count>}` (`<module>` at module scope) | a key appears or its count rises | defensiveness, io-in-loop, type-escape, param-sprawl, knobs, families, hist, doc-drift |
 | complexity watermark | `{"<file>::<fn>@<line>": <score>}` | a function's score exceeds its watermark, or a new function exceeds the threshold | cognitive-complexity, long-function-file |
 | lint-rule promotion | rule at `error` in the project config | any new site | deprecated-api, redundant-type-assertion, shadowed-variable, class-as-namespace, ui-slop |
-| pre-commit block | ast-grep pattern ids on staged added lines | any match | `convo-*`, `satd-agent-*` only |
+| pre-commit block | ast-grep pattern ids on staged added lines | any match | `convo-*` only (no `satd-agent-*` rules ship) |
 | tool gate | the tool's own fail-on-new mode | tool reports a new item | jscpd `--baseline-from-ref --fail-on-new-clones 0`, knip at `error`, depcruise `summary.error > 0`, agnix rot rules |
 | slice diff guard | fakegreen@0.1.0 `--diff` on the in-flight slice (Stop / pre-commit) | any test-file hunk in a refactor slice → stop and ask | test-edits-in-refactor |
 

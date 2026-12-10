@@ -4,7 +4,7 @@
 Writes nothing under <repo>: every temp file lives under one tempfile.mkdtemp(). It is NOT sandboxed — it executes
 target code: knip plugins load the target's own configs (vite/vitest/eslint/...) via jiti, and tsc / typescript-eslint
 run the target's node_modules/typescript. Census only a repo you would run `npm test` in.
-Contract: SKILL.md §2, plan R5/R12/R18/R19.
+Contract: SKILL.md §2 (row shapes, keys, --since delta) and §6 (census JSON beside the plan).
 """
 
 from __future__ import annotations
@@ -284,7 +284,7 @@ def run(
     )
 
 
-# ---------------------------------------------------------------- provisioning (R18)
+# ---------------------------------------------------------------- provisioning (pinned tool cache)
 
 
 def lock_hash() -> str:
@@ -1526,7 +1526,7 @@ def adapter_jscpd(ctx: dict) -> tuple[list[dict], dict]:
     }
 
 
-# ---------------------------------------------------------------- gitleaks (C-B7) → security-reviewer hand-off
+# ---------------------------------------------------------------- gitleaks (C-B7) → security-review hand-off
 
 SUPABASE_RULES = {"supabase-secret-key", "supabase-service-role-jwt"}
 ENV_FILE = re.compile(r"(^|/)\.env[^/]*$|(^|/)\.vercel/")
@@ -1563,7 +1563,7 @@ def gitleaks_findings(
             file,
             lk.get("StartLine"),
             rule,
-            f"gitleaks {rule}: {lk.get('Description', '')} → hand-off security-reviewer",
+            f"gitleaks {rule}: {lk.get('Description', '')} → hand-off to a security review",
         )
         if file in ignored and ENV_FILE.search(file):
             f["unranked"] = (
@@ -2500,7 +2500,7 @@ def adapter_complexipy(ctx: dict) -> tuple[list[dict], dict]:
     }
 
 
-# ---------------------------------------------------------------- python-simplifier analyzers (R6): LLM-judge feed
+# ---------------------------------------------------------------- python-simplifier analyzers: LLM-judge feed
 
 SIMPLIFIER = Path(
     os.environ.get(
@@ -2533,7 +2533,7 @@ def simplifier_class(category: str, issue: dict) -> str:
 def simplifier_findings(
     repo: Path, cats: dict[str, list[dict]], keep: set[str], stats: Counter
 ) -> list[dict]:
-    """Every row is `judge: true` (never auto-tier, R6); files outside the census file set are dropped."""
+    """Every row is `judge: true` (never auto-tier); files outside the census file set are dropped."""
     out = []
     for cat, issues in cats.items():
         for i in issues:
@@ -2745,7 +2745,7 @@ def adapter_vulture(ctx: dict) -> tuple[list[dict], dict]:
     }
 
 
-# ---------------------------------------------------------------- project Python env (D.2d)
+# ---------------------------------------------------------------- project Python env (tools-python.md)
 
 
 def venv_site(py: Path, repo: Path) -> str:
@@ -3406,7 +3406,7 @@ STACK_ADAPTERS = {
 }
 DEFERRED = {
     "jscpd-semantic": "changed scope only (repo-wide >600 s, C-B2): run by hand per tools-multi.md",
-    "sh_fanin": "B4b TRIAL: run by hand per tools-shell.md, never in the default census",
+    "sh_fanin": "not shipped: sh_fanin_probe.py is not built (B4b TRIAL), never in the default census",
 }
 # catalog.md detectors with no census producer → a skipped "not built" row (stack "any" = every stack), never clean.
 NOT_BUILT = {
@@ -3500,7 +3500,7 @@ def adapter_of(f: dict) -> str:
 
 
 def delta(old: dict, new: dict) -> dict:
-    """Per-key count change (R19) over adapters that ran in both censuses; others land in incomparable_adapters."""
+    """Per-key count change (key = class::file::symbol) over adapters that ran in both censuses; others land in incomparable_adapters."""
     ok = ok_adapters
     both = ok(old) & ok(new)
     of = [f for f in old["findings"] if adapter_of(f) in both]

@@ -1,4 +1,4 @@
-"""D.2b1 TS adapters: recorded tool output -> findings, each with a clean input that must stay empty."""
+"""TS adapters: recorded tool output -> findings, each with a clean input that must stay empty."""
 
 import importlib
 import sys
