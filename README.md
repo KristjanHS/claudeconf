@@ -79,6 +79,18 @@ fires. The table is generated from the repo, and `make test` fails when it goes 
 Regenerate: `python3 scripts/context_cost.py --readme README.md`
 <!-- context-cost:end -->
 
+What a session costs and what the levers buy, as ratios copied from the linked pages. `make test` fails
+if a page stops stating its figure. I don't measure delivery speed or defect rates, so there are no outcome rows.
+
+| Cost or lever | Figure | Source |
+|---|---|---|
+| Share of the bill that is cache reads | 35.1% | [cost model](docs/measurements/context-cost-model.md) |
+| A token once it enters context, vs its list price | ~2.6x | [cost model](docs/measurements/context-cost-model.md) |
+| Summing usage per record instead of per request | inflates totals ~3.4x | [double-counting trap](docs/measurements/usage-double-counting-trap.md) |
+| Deferred tool schemas: saving vs cache penalty | at least ~6x | [deferred tools](docs/measurements/deferred-tools-net-measurement.md) |
+| Batching independent tool calls (projected, not tested) | ~16% of the bill | [cost model](docs/measurements/context-cost-model.md) |
+| Bundled `/code-review` vs a plain fresh reviewer | no more findings, ~14× the tokens | [delivery process](docs/delivery-process.md#what-is-measured) |
+
 More: [delivery process](docs/delivery-process.md), [guardrails](docs/guardrails.md), [measurements](docs/measurements/README.md) and an [AI code-debt taxonomy](docs/ai-debt/README.md).
 
 ## Costs and limits
@@ -113,11 +125,19 @@ and stopped, so the next session picked up from a commit. More in
 
 ## How it was built
 
-I built this repo with Claude Code, running written plans a stage at a time and handing each stage's
-commits to a fresh reviewer. Some of what the agent got wrong was in the checks themselves, like a leak
-gate that printed "no leakage" and exited 0 when git failed ([`2ad3e5a`](https://github.com/KristjanHS/claudeconf/commit/2ad3e5a))
+**What agents wrote.** I built this repo with Claude Code, running written plans a stage at a time.
+Some of what the agent got wrong was in the checks themselves, like a leak gate that printed "no leakage"
+and exited 0 when git failed ([`2ad3e5a`](https://github.com/KristjanHS/claudeconf/commit/2ad3e5a))
 and a doc-link checker that missed slug and code-fence cases ([`e88574e`](https://github.com/KristjanHS/claudeconf/commit/e88574e)).
-Review caught both, and [docs/system.md](docs/system.md) walks through that loop.
+
+**What a human verified.** I chose the reviewer from a
+[benchmark](.claude/references/subagent-dispatch.md#code-review-dispatch--evidence), and a new check
+ships with a red demo, where I break the line it guards and watch it fail ([delivery process](docs/delivery-process.md)).
+
+**How it is checked.** Each stage's commits go to a fresh reviewer that reads the diff but not the
+reasoning behind it. Review caught both bugs above, and [docs/system.md](docs/system.md) walks through
+that loop. The git hooks in [`hooks/`](hooks/) scan for secrets and private paths at commit and push,
+and CI re-runs `make test` and gitleaks on the server ([Tests](#tests)).
 
 ## Built with it
 
