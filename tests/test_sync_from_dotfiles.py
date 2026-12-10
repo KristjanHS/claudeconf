@@ -257,6 +257,15 @@ def test_proposals_list_unlisted_unignored_paths(repos, capsys):
     assert "add to manifest? skills/s1/" not in out
 
 
+def test_proposal_path_carrying_a_private_term_is_withheld(repos, capsys):
+    dot, root = repos
+    commit(dot, {"skills/secretco-notes/SKILL.md": "x\n"})
+    run(root)
+    out = capsys.readouterr().out
+    assert "add to manifest? [withheld path: private term]" in out
+    assert "secretco" not in out.lower()
+
+
 def test_dangling_cite_is_advisory(repos, capsys):
     _, root = repos
     assert run(root) == 0

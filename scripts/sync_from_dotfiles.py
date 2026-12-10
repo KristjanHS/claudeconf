@@ -440,6 +440,10 @@ def run(root: Path, dotfiles: Path, mode: str) -> tuple[Result, list[str], list[
                     prune(root, path, dst)
 
     props = proposals(head, pairs, read_list(root / IGNORE)) if mode != "check" else []
+    props = [
+        f"[withheld path: {why}]" if (why := withhold_reason(u, terms or [])) else u
+        for u in props
+    ]
     advisories = (
         sorted(f"{c} (cited by {d})" for d, c in cites) if mode != "check" else []
     )
