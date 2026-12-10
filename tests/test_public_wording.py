@@ -40,12 +40,11 @@ def load_terms(path: Path) -> list[str]:
 
 
 def term_hits(text: str, terms: list[str]) -> list[tuple[int, int]]:
-    """(line, 1-based term index) per hit; same boundary rule as sync's sanitize."""
+    """(line, 1-based term index) per hit; literal or `re:<regex>` term, as sync's sanitize."""
     hits = []
     for idx, term in enumerate(terms, 1):
-        term_re = re.compile(
-            rf"(?<![A-Za-z0-9_]){re.escape(term)}(?![A-Za-z0-9_])", re.I
-        )
+        body = f"(?:{term[3:].strip()})" if term.startswith("re:") else re.escape(term)
+        term_re = re.compile(rf"(?<![A-Za-z0-9_]){body}(?![A-Za-z0-9_])", re.I)
         for m in term_re.finditer(text):
             hits.append((text.count("\n", 0, m.start()) + 1, idx))
     return hits
@@ -80,3 +79,8 @@ def test_no_private_terms() -> None:
 def test_term_hits_never_echo_the_term() -> None:
     text = "fine\nsee Acme-Corp here\nacmecorp is not a hit\n"
     assert term_hits(text, ["other", "acme-corp"]) == [(2, 2)]
+
+
+def test_term_hits_regex_term_and_literal_metachars() -> None:
+    text = "ok\nbuilt 12 Widgets\n3widgets\nwhy a.b+ now\naxb+\n"
+    assert term_hits(text, [r"re:\d+\s+widgets", "a.b+"]) == [(2, 1), (4, 2)]

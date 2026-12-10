@@ -181,13 +181,16 @@ def sanitize(
     return text
 
 
+def term_re(term: str) -> re.Pattern[str]:
+    """Literal term or `re:<regex>`; case-insensitive, word-bounded (as gate.term_rules)."""
+    body = f"(?:{term[3:].strip()})" if term.startswith("re:") else re.escape(term)
+    return re.compile(rf"(?<![A-Za-z0-9_]){body}(?![A-Za-z0-9_])", re.I)
+
+
 def find_term(text: str, terms: list[str]) -> tuple[str, re.Match[str]] | None:
-    """First private term in `text` (case-insensitive, word-bounded) and its match."""
+    """First private term in `text` and its match."""
     for term in terms:
-        term_re = re.compile(
-            rf"(?<![A-Za-z0-9_]){re.escape(term)}(?![A-Za-z0-9_])", re.I
-        )
-        if m := term_re.search(text):
+        if m := term_re(term).search(text):
             return term, m
     return None
 

@@ -102,6 +102,15 @@ def test_private_term_refused_case_insensitive_word_bounded():
     assert sync.sanitize("notsecretco secretcoish\n", ".md", TERMS)
 
 
+def test_regex_term_refused_and_literal_metachars_stay_literal():
+    terms = [r"re:\d+\s+widgets", "a.b+"]
+    with pytest.raises(sync.Refused, match="line 2"):
+        sync.sanitize("ok\nbuilt 12 Widgets\n", ".md", terms)
+    with pytest.raises(sync.Refused, match="line 1"):
+        sync.sanitize("why a.b+ now\n", ".md", terms)
+    assert sync.sanitize("3widgets axb+\n", ".md", terms)
+
+
 def test_rewrites_apply_before_term_check():
     rewrites = [(sync.re.compile(r"secretco-(\w+)"), r"<private-\1>")]
     assert (
