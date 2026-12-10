@@ -1,0 +1,50 @@
+id: fn-top-typescript
+language: TypeScript
+severity: info
+message: module-scope function
+utils:
+  top: { any: [ { kind: program }, { kind: export_statement, inside: { kind: program } } ] }
+rule:
+  any:
+    - kind: function_declaration
+      has: { field: name, pattern: $NAME }
+      inside: { matches: top }
+    - kind: variable_declarator
+      all:
+        - has: { field: name, pattern: $NAME }
+        - has: { field: value, any: [ { kind: arrow_function }, { kind: function_expression } ] }
+        - inside: { kind: lexical_declaration, inside: { matches: top } }
+---
+id: fn-top-tsx
+language: Tsx
+severity: info
+message: module-scope function
+utils:
+  top: { any: [ { kind: program }, { kind: export_statement, inside: { kind: program } } ] }
+rule:
+  any:
+    - kind: function_declaration
+      has: { field: name, pattern: $NAME }
+      inside: { matches: top }
+    - kind: variable_declarator
+      all:
+        - has: { field: name, pattern: $NAME }
+        - has: { field: value, any: [ { kind: arrow_function }, { kind: function_expression } ] }
+        - inside: { kind: lexical_declaration, inside: { matches: top } }
+---
+id: fn-top-javascript
+language: JavaScript
+severity: info
+message: module-scope function
+utils:
+  top: { any: [ { kind: program }, { kind: export_statement, inside: { kind: program } } ] }
+rule:
+  any:
+    - kind: function_declaration
+      has: { field: name, pattern: $NAME }
+      inside: { matches: top }
+    - kind: variable_declarator
+      all:
+        - has: { field: name, pattern: $NAME }
+        - has: { field: value, any: [ { kind: arrow_function }, { kind: function_expression } ] }
+        - inside: { kind: lexical_declaration, inside: { matches: top } }

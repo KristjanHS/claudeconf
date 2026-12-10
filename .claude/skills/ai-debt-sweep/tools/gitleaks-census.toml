@@ -1,0 +1,18 @@
+# census.py prepends `[extend] path = <repo>/.gitleaks.toml` (else useDefault).
+
+[allowlist]
+description = "census: vendored/tool dirs"
+paths = ['''(^|/)node_modules/''', '''(^|/)\.git/''', '''(^|/)\.stryker-tmp/''', '''(^|/)\.?venv/''', '''(^|/)site-packages/''']
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret API key (sb_secret_...) - server-only"
+regex = '''\bsb_secret_[A-Za-z0-9_-]{20,}\b'''
+keywords = ["sb_secret_"]
+
+[[rules]]
+id = "supabase-service-role-jwt"
+description = "Legacy Supabase JWT whose payload carries role=service_role"
+# base64url of '"role":"service_role"' at three alignments; the group MUST stay non-capturing (C-B7)
+regex = '''\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]*(?:InJvbGUiOiJzZXJ2aWNlX3Jv|Jyb2xlIjoic2VydmljZV9yb2xl|icm9sZSI6InNlcnZpY2Vfcm9s)[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+'''
+keywords = ["eyj"]

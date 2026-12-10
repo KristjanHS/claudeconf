@@ -1,0 +1,31 @@
+{
+  "name": "ai-debt-sweep-tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Bundled census tools for the ai-debt-sweep skill; npm ci into ~/.cache/ai-debt-sweep/tools-<lockhash>/",
+  "devDependencies": {
+    "@ast-grep/cli": "0.51.1",
+    "@biomejs/biome": "2.6.6",
+    "@e18e/eslint-plugin": "0.8.1",
+    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
+    "agnix": "0.61.0",
+    "dependency-cruiser": "18.7.2",
+    "eslint": "10.12.0",
+    "eslint-import-resolver-typescript": "4.4.5",
+    "eslint-plugin-import-x": "4.18.0",
+    "eslint-plugin-no-barrel-files": "2.3.0",
+    "eslint-plugin-regexp": "3.3.3",
+    "eslint-plugin-sonarjs": "4.2.2",
+    "eslint-plugin-unicorn": "79.0.0",
+    "fakegreen": "0.1.0",
+    "jscpd": "5.4.2",
+    "knip": "6.41.0",
+    "oxlint": "1.92.0",
+    "oxlint-tsgolint": "7.0.2006",
+    "stylelint": "17.16.0",
+    "stylelint-declaration-strict-value": "1.12.1",
+    "ts-morph": "28.0.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.71.2"
+  }
+}

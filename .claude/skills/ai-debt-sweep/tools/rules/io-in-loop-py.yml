@@ -1,0 +1,40 @@
+id: io-in-loop-py
+language: Python
+severity: warning
+message: query/HTTP call inside a loop body (N+1 candidate)
+rule:
+  any:
+    - pattern: $C.execute($$$)
+    - pattern: $C.executemany($$$)
+    - pattern: $C.query($$$)
+    - pattern: requests.$M($$$)
+    - pattern: httpx.$M($$$)
+    - pattern: await $X
+  inside:
+    stopBy: end
+    any:
+      - kind: for_statement
+      - kind: while_statement
+      - kind: list_comprehension
+      - kind: generator_expression
+---
+# Loop context for io-in-loop-py: census.py reads the innermost enclosing loop for the C-B7 exemptions.
+id: io-loop-ctx-py
+language: Python
+severity: hint
+message: loop containing an io-in-loop call (context only)
+rule:
+  any:
+    - kind: for_statement
+    - kind: while_statement
+    - kind: list_comprehension
+    - kind: generator_expression
+  has:
+    stopBy: end
+    any:
+      - pattern: $C.execute($$$)
+      - pattern: $C.executemany($$$)
+      - pattern: $C.query($$$)
+      - pattern: requests.$M($$$)
+      - pattern: httpx.$M($$$)
+      - pattern: await $X

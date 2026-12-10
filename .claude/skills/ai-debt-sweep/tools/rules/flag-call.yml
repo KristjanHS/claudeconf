@@ -1,0 +1,29 @@
+id: flag-call-TypeScript
+language: TypeScript
+severity: info
+message: call passes a boolean literal positionally (flag parameter)
+rule:
+  pattern: $CALLEE($$$ARGS)
+  has:
+    field: arguments
+    has: { any: [{ kind: "true" }, { kind: "false" }] }
+---
+id: flag-call-Tsx
+language: Tsx
+severity: info
+message: call passes a boolean literal positionally (flag parameter)
+rule:
+  pattern: $CALLEE($$$ARGS)
+  has:
+    field: arguments
+    has: { any: [{ kind: "true" }, { kind: "false" }] }
+---
+id: flag-call-JavaScript
+language: JavaScript
+severity: info
+message: call passes a boolean literal positionally (flag parameter)
+rule:
+  pattern: $CALLEE($$$ARGS)
+  has:
+    field: arguments
+    has: { any: [{ kind: "true" }, { kind: "false" }] }

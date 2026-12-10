@@ -1,0 +1,16 @@
+# B1 type-escape rule: per-file count ratchet, never a site list.
+id: type-escape-py
+language: Python
+message: 'type escape (Any / cast / type: ignore) — census count'
+severity: hint
+rule:
+  any:
+    - pattern: cast($T, $V)
+    - pattern: typing.cast($T, $V)
+    - kind: identifier
+      regex: '^Any$'
+      inside:
+        kind: type
+        stopBy: end
+    - kind: comment
+      regex: 'type:\s*ignore'

@@ -1,0 +1,13 @@
+id: const-bool-flag-ts
+language: TypeScript
+severity: info
+message: Module-level constant boolean flag — branches on it are dead in one arm
+rule:
+  kind: variable_declarator
+  all:
+    - has: { field: name, regex: '^[A-Z][A-Z0-9_]+$' }
+    - has: { field: value, any: [ { kind: "true" }, { kind: "false" } ] }
+  not:
+    inside:
+      any: [ {kind: function_declaration}, {kind: arrow_function}, {kind: method_definition}, {kind: function_expression} ]
+      stopBy: end

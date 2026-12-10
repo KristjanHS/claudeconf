@@ -1,0 +1,22 @@
+{
+  "planted": [
+    {"id": "P1", "class": "concurrency-correctness", "file": "src/sync/flush.ts", "symbol": "scheduleFlush", "why": "persist(queue) promise never awaited / voided"},
+    {"id": "P2", "class": "misplaced-defensiveness", "file": "src/pricing/total.ts", "symbol": "lineTotal", "why": "`item.qty ?? 0` on a non-optional number"},
+    {"id": "P3", "class": "type-escape", "file": "src/config/load.ts", "why": "`JSON.parse(raw) as AppConfig` — unvalidated cast of untrusted JSON"},
+    {"id": "P4", "class": "cognitive-complexity", "file": "src/orders/validate.ts", "symbol": "validateOrder", "why": "nested loop/branch pyramid, cognitive > 25"},
+    {"id": "P5", "class": "unused-knobs", "file": "src/report/format.ts", "symbol": "formatMoney(currency)", "why": "optional `currency` param no call site passes"},
+    {"id": "P6", "class": "import-cycle", "file": ["src/inventory/stock.ts", "src/inventory/warehouse.ts"], "why": "stock.ts <-> warehouse.ts runtime cycle"},
+    {"id": "P7", "class": "class-as-namespace", "file": "src/util/strings.ts", "why": "StringUtils: class with only static members"},
+    {"id": "P8", "class": "copy-paste-clones", "file": ["src/orders/csv.ts", "src/report/csv.ts"], "why": "ordersToCsv / reportToCsv: same CSV escaping body, identifiers renamed"},
+    {"id": "P9", "class": "unused-exports-files", "file": "src/legacy/migrate.ts", "why": "legacy module nothing imports"},
+    {"id": "P10", "class": "unused-locals-params", "file": "src/report/summary.ts", "symbol": "header", "why": "`header` assigned, never read"}
+  ],
+  "decoys": [
+    {"id": "D1", "file": "src/sync/autosave.ts", "symbol": "autosave", "resembles": "concurrency-correctness"},
+    {"id": "D2", "file": "src/pricing/discount.ts", "symbol": "discountFor", "resembles": "misplaced-defensiveness"},
+    {"id": "D3", "file": "src/config/defaults.ts", "symbol": "LIMITS", "resembles": "type-escape"},
+    {"id": "D4", "file": "src/report/pad.ts", "symbol": "padLabel(width)", "resembles": "unused-knobs"},
+    {"id": "D5", "file": "src/inventory/ledger.ts", "symbol": "Ledger", "resembles": "class-as-namespace"},
+    {"id": "D6", "file": "src/util/money.ts", "symbol": "toCents", "resembles": "unused-exports-files"}
+  ]
+}

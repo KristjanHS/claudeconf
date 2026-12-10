@@ -1,0 +1,4 @@
+[project]
+name = "pyfx"
+version = "0"
+dependencies = ["python-dateutil", "six"]

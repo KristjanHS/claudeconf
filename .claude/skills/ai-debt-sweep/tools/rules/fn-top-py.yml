@@ -1,0 +1,9 @@
+# Module-scope Python defs: resolve flag-call-Python callees to their home file.
+id: fn-top-python
+language: Python
+severity: info
+message: module-scope function
+rule:
+  kind: function_definition
+  has: { field: name, pattern: $NAME }
+  inside: { any: [ { kind: module }, { kind: decorated_definition, inside: { kind: module } } ] }

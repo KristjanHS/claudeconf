@@ -1,0 +1,36 @@
+# B1 masking-fallback rule.
+id: except-literal-return-py
+language: Python
+message: 'except handler returns a literal/default without logging or re-raise (masking fallback)'
+severity: warning
+rule:
+  kind: except_clause
+  all:
+    - has:
+        kind: block
+        has:
+          kind: return_statement
+          any:
+            - not:
+                has:
+                  regex: '.'
+            - has:
+                any:
+                  - kind: none
+                  - kind: "true"
+                  - kind: "false"
+                  - kind: integer
+                  - kind: float
+                  - kind: string
+                  - kind: list
+                  - kind: dictionary
+                  - kind: tuple
+    - not:
+        has:
+          stopBy: end
+          any:
+            - kind: raise_statement
+            - pattern: $L.exception($$$)
+            - pattern: $L.error($$$)
+            - pattern: $L.warning($$$)
+            - pattern: print($$$)

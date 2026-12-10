@@ -139,6 +139,7 @@ tools I keep around.
 ### Design and critique
 
 - `senior-architect`: ADRs, tech-stack evaluation, design review, dependency analysis, diagrams.
+- `ai-debt-sweep`: whole-repo census of AI-agent code debt, then a ranked, sliced cleanup plan; the types it looks for are in [docs/ai-debt](ai-debt/README.md).
 - `brutal-honesty-review`: blunt critique of code, tests or claims.
 - `deep-research`: multi-source web research for questions that need more than one search.
 - `architecture-diagram-creator`: HTML architecture diagrams (data flow, components, deployment).

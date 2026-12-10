@@ -1,0 +1,2 @@
+# ai-debt-sweep comment probes (census.py adapter_comments): hist = judge, convo = block.
+ruleDirs: [comment-rules]

@@ -1,0 +1,33 @@
+id: barrel.pure
+language: TypeScript
+severity: warning
+message: "pure barrel: only re-exports (safe to debarrel)"
+rule:
+  kind: program
+  has: { kind: export_statement, has: { field: source, kind: string } }
+  not:
+    has:
+      any:
+        - kind: lexical_declaration
+        - kind: variable_declaration
+        - kind: function_declaration
+        - kind: class_declaration
+        - kind: expression_statement
+        - kind: import_statement
+        - kind: export_statement
+          not: { has: { field: source, kind: string } }
+---
+id: barrel.impure
+language: TypeScript
+severity: warning
+message: "impure barrel: re-exports plus local code or side-effect imports (manual debarrel)"
+rule:
+  kind: program
+  has: { kind: export_statement, has: { field: source, kind: string } }
+  all:
+    - has: { kind: export_statement, has: { field: source, kind: string } }
+    - has:
+        any:
+          - kind: import_statement
+            not: { has: { kind: import_clause } }
+          - kind: expression_statement

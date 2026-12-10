@@ -1,0 +1,40 @@
+# B6 `hist-*` comment rules, verbatim, one doc per language.
+id: hist-comment-typescript
+language: TypeScript
+severity: info
+message: hist comment
+rule:
+  kind: comment
+  regex: '^(//+|#+|/\*+|\*)\s*((?i:changed|renamed|replaced|refactored|moved) \S+ (?i:from|to|with|into) \S|(NEW|UPDATED|CHANGED|FIXED|ADDED|REMOVED|MODIFIED)\s*[:-])|(?i)\((was|previously|formerly):? [^)]+\)'
+---
+id: hist-comment-tsx
+language: Tsx
+severity: info
+message: hist comment
+rule:
+  kind: comment
+  regex: '^(//+|#+|/\*+|\*)\s*((?i:changed|renamed|replaced|refactored|moved) \S+ (?i:from|to|with|into) \S|(NEW|UPDATED|CHANGED|FIXED|ADDED|REMOVED|MODIFIED)\s*[:-])|(?i)\((was|previously|formerly):? [^)]+\)'
+---
+id: hist-comment-javascript
+language: JavaScript
+severity: info
+message: hist comment
+rule:
+  kind: comment
+  regex: '^(//+|#+|/\*+|\*)\s*((?i:changed|renamed|replaced|refactored|moved) \S+ (?i:from|to|with|into) \S|(NEW|UPDATED|CHANGED|FIXED|ADDED|REMOVED|MODIFIED)\s*[:-])|(?i)\((was|previously|formerly):? [^)]+\)'
+---
+id: hist-comment-python
+language: Python
+severity: info
+message: hist comment
+rule:
+  kind: comment
+  regex: '^(//+|#+|/\*+|\*)\s*((?i:changed|renamed|replaced|refactored|moved) \S+ (?i:from|to|with|into) \S|(NEW|UPDATED|CHANGED|FIXED|ADDED|REMOVED|MODIFIED)\s*[:-])|(?i)\((was|previously|formerly):? [^)]+\)'
+---
+id: hist-comment-bash
+language: Bash
+severity: info
+message: hist comment
+rule:
+  kind: comment
+  regex: '^(//+|#+|/\*+|\*)\s*((?i:changed|renamed|replaced|refactored|moved) \S+ (?i:from|to|with|into) \S|(NEW|UPDATED|CHANGED|FIXED|ADDED|REMOVED|MODIFIED)\s*[:-])|(?i)\((was|previously|formerly):? [^)]+\)'

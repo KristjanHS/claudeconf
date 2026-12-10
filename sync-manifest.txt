@@ -41,6 +41,7 @@
 .claude/rules/hooks.md <- claude/.claude/rules/hooks.md
 .claude/rules/prose-budget.md <- claude/.claude/rules/prose-budget.md
 .claude/rules/python-refactors.md <- claude/.claude/rules/python-refactors.md
+.claude/skills/ai-debt-sweep/ <- skills/ai-debt-sweep/
 .claude/skills/architecture-diagram-creator/ <- skills/architecture-diagram-creator/
 .claude/skills/brutal-honesty-review/ <- skills/brutal-honesty-review/
 .claude/skills/config-reuse/ <- skills/config-reuse/

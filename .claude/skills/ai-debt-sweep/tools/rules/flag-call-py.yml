@@ -1,0 +1,9 @@
+id: flag-call-Python
+language: Python
+severity: info
+message: call passes a boolean literal positionally (flag parameter)
+rule:
+  pattern: $CALLEE($$$ARGS)
+  has:
+    field: arguments
+    has: { any: [{ kind: "true" }, { kind: "false" }] }

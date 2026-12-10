@@ -1,0 +1,40 @@
+# B6 `convo-*` comment rules, verbatim, one doc per language.
+id: convo-comment-typescript
+language: TypeScript
+severity: info
+message: convo comment
+rule:
+  kind: comment
+  regex: '(?i)(\bas (you )?(requested|asked|suggested|discussed)( by (you|the user))?\s*($|[.,;)])|\bas (you )?(requested|asked|suggested|discussed) by (you|the user)\b|\bper (your|the user''?s?) (request|instructions?|feedback)\b|\bthe user (asked|requested) (for|that|to)\b|\byou(''re| are) (absolutely )?right\b|^(//+|#+|/\*+|\*)\s*(i(''ve| have)|we(''ve| have)) (just )?(added|updated|changed|fixed|removed|implemented|refactored)\b|\b(updated|changed|fixed|added) (per|as per|based on) (the )?(feedback|review|your)\b)'
+---
+id: convo-comment-tsx
+language: Tsx
+severity: info
+message: convo comment
+rule:
+  kind: comment
+  regex: '(?i)(\bas (you )?(requested|asked|suggested|discussed)( by (you|the user))?\s*($|[.,;)])|\bas (you )?(requested|asked|suggested|discussed) by (you|the user)\b|\bper (your|the user''?s?) (request|instructions?|feedback)\b|\bthe user (asked|requested) (for|that|to)\b|\byou(''re| are) (absolutely )?right\b|^(//+|#+|/\*+|\*)\s*(i(''ve| have)|we(''ve| have)) (just )?(added|updated|changed|fixed|removed|implemented|refactored)\b|\b(updated|changed|fixed|added) (per|as per|based on) (the )?(feedback|review|your)\b)'
+---
+id: convo-comment-javascript
+language: JavaScript
+severity: info
+message: convo comment
+rule:
+  kind: comment
+  regex: '(?i)(\bas (you )?(requested|asked|suggested|discussed)( by (you|the user))?\s*($|[.,;)])|\bas (you )?(requested|asked|suggested|discussed) by (you|the user)\b|\bper (your|the user''?s?) (request|instructions?|feedback)\b|\bthe user (asked|requested) (for|that|to)\b|\byou(''re| are) (absolutely )?right\b|^(//+|#+|/\*+|\*)\s*(i(''ve| have)|we(''ve| have)) (just )?(added|updated|changed|fixed|removed|implemented|refactored)\b|\b(updated|changed|fixed|added) (per|as per|based on) (the )?(feedback|review|your)\b)'
+---
+id: convo-comment-python
+language: Python
+severity: info
+message: convo comment
+rule:
+  kind: comment
+  regex: '(?i)(\bas (you )?(requested|asked|suggested|discussed)( by (you|the user))?\s*($|[.,;)])|\bas (you )?(requested|asked|suggested|discussed) by (you|the user)\b|\bper (your|the user''?s?) (request|instructions?|feedback)\b|\bthe user (asked|requested) (for|that|to)\b|\byou(''re| are) (absolutely )?right\b|^(//+|#+|/\*+|\*)\s*(i(''ve| have)|we(''ve| have)) (just )?(added|updated|changed|fixed|removed|implemented|refactored)\b|\b(updated|changed|fixed|added) (per|as per|based on) (the )?(feedback|review|your)\b)'
+---
+id: convo-comment-bash
+language: Bash
+severity: info
+message: convo comment
+rule:
+  kind: comment
+  regex: '(?i)(\bas (you )?(requested|asked|suggested|discussed)( by (you|the user))?\s*($|[.,;)])|\bas (you )?(requested|asked|suggested|discussed) by (you|the user)\b|\bper (your|the user''?s?) (request|instructions?|feedback)\b|\bthe user (asked|requested) (for|that|to)\b|\byou(''re| are) (absolutely )?right\b|^(//+|#+|/\*+|\*)\s*(i(''ve| have)|we(''ve| have)) (just )?(added|updated|changed|fixed|removed|implemented|refactored)\b|\b(updated|changed|fixed|added) (per|as per|based on) (the )?(feedback|review|your)\b)'

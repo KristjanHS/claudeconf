@@ -13,3 +13,6 @@ examples from one of my own apps.
 
 Start with the taxonomy. The research summary is useful if you want the detector rules and the safety
 principles in one table.
+
+The [`ai-debt-sweep`](../../.claude/skills/ai-debt-sweep/SKILL.md) skill applies the taxonomy: it runs a census over a
+repo and writes a ranked cleanup plan. It executes the target's own tooling, so run it only on a repo you trust.

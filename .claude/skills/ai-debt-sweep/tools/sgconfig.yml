@@ -1,0 +1,2 @@
+# ai-debt-sweep bundled ast-grep rules (census.py adapter_astgrep); run with the cache-dir binary, never `sg` on PATH.
+ruleDirs: [rules]

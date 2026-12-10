@@ -1,0 +1,26 @@
+id: unbounded-select-py
+language: Python
+severity: warning
+message: "SELECT without LIMIT, or supabase-py .table().select() without .range()/.limit()"
+rule:
+  any:
+    - all:
+        - pattern: $C.execute($$$)
+        - has:
+            kind: argument_list
+            has:
+              kind: string
+              nthChild: 1
+              all:
+                - regex: '(?i)\bselect\b'
+                - not: { regex: '(?i)\b(limit|fetch\s+first|count\s*\()' }
+    - all:
+        - pattern: $C.table($T).select($$$)
+        - not:
+            inside:
+              stopBy: end
+              any:
+                - pattern: $Q.range($$$)
+                - pattern: $Q.limit($$$)
+                - pattern: $Q.single()
+                - pattern: $Q.maybe_single()

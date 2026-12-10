@@ -1,0 +1,12 @@
+id: list-membership-in-loop-py
+language: Python
+severity: info
+message: "membership test on a list that is appended in the same loop (O(n^2); use a set/dict)"
+rule:
+  pattern: |
+    if $X not in $L:
+        $$$
+        $L.append($X)
+  inside:
+    stopBy: end
+    kind: for_statement

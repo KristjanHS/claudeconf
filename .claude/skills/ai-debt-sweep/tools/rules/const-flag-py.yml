@@ -1,0 +1,10 @@
+id: const-bool-flag-py
+language: Python
+severity: info
+message: Module-level constant boolean flag — branches on it are dead in one arm
+rule:
+  kind: assignment
+  all:
+    - has: { field: left, regex: '^[A-Z][A-Z0-9_]+$' }
+    - has: { field: right, any: [ { kind: "true" }, { kind: "false" } ] }
+  inside: { kind: expression_statement, inside: { kind: module } }

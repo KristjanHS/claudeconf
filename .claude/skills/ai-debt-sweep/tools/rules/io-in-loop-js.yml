@@ -1,0 +1,47 @@
+# B7 io-in-loop rule (+ C-B7 JS twin) with the C-B7 receiver constraint.
+id: io-in-loop-js
+language: JavaScript
+severity: warning
+message: fetch / DB-client query inside a loop body (N+1 candidate)
+rule:
+  any:
+    - pattern: fetch($$$)
+    - pattern: $C.from($T)
+    - pattern: $C.rpc($$$)
+  inside:
+    stopBy: end
+    any:
+      - kind: for_statement
+      - kind: for_in_statement
+      - kind: while_statement
+      - kind: do_statement
+      - pattern: $A.forEach($$$)
+  not:
+    inside:
+      stopBy: end
+      pattern: Promise.all($$$)
+constraints:
+  C:
+    regex: '^(this\.)?(client|supabase|admin!?|db|sb)$'
+---
+# Loop context for io-in-loop-js: census.py reads the innermost enclosing loop's header/body for the C-B7 exemptions.
+id: io-loop-ctx-js
+language: JavaScript
+severity: hint
+message: loop containing an io-in-loop call (context only)
+rule:
+  any:
+    - kind: for_statement
+    - kind: for_in_statement
+    - kind: while_statement
+    - kind: do_statement
+    - pattern: $A.forEach($$$)
+  has:
+    stopBy: end
+    any:
+      - pattern: fetch($$$)
+      - pattern: $C.from($T)
+      - pattern: $C.rpc($$$)
+constraints:
+  C:
+    regex: '^(this\.)?(client|supabase|admin!?|db|sb)$'

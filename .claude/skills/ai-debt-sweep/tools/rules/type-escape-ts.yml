@@ -1,0 +1,13 @@
+# B1 type-escape rule minus the `any` arm: the C-B1 ratchet counts `!` + `as` only.
+id: type-escape-ts
+language: TypeScript
+severity: hint
+message: type escape (as / ! / angle-bracket assertion) — per-file count ratchet, never a site list
+rule:
+  any:
+    - kind: as_expression
+      not:
+        has:
+          regex: '^const$'
+    - kind: non_null_expression
+    - kind: type_assertion
