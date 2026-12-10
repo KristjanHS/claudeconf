@@ -176,8 +176,8 @@ def sanitize(
     if m := EMAIL_RE.search(text):
         raise Refused(f"email, line {_line(text, m)}")
     if hit := find_term(text, terms):
-        term, m = hit
-        raise Refused(f"private term '{term}', line {_line(text, m)}")
+        idx, m = hit
+        raise Refused(f"private term #{idx}, line {_line(text, m)}")
     return text
 
 
@@ -187,11 +187,14 @@ def term_re(term: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![A-Za-z0-9_]){body}(?![A-Za-z0-9_])", re.I)
 
 
-def find_term(text: str, terms: list[str]) -> tuple[str, re.Match[str]] | None:
-    """First private term in `text` and its match."""
-    for term in terms:
+def find_term(text: str, terms: list[str]) -> tuple[int, re.Match[str]] | None:
+    """First private term in `text`: its 1-based index in `terms`, and the match.
+
+    The index, never the term text, is what a refusal prints.
+    """
+    for idx, term in enumerate(terms, 1):
         if m := term_re(term).search(text):
-            return term, m
+            return idx, m
     return None
 
 

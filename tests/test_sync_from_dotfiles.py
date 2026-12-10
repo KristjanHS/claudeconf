@@ -97,8 +97,11 @@ def test_email_is_refused():
 
 
 def test_private_term_refused_case_insensitive_word_bounded():
-    with pytest.raises(sync.Refused, match="private term 'secretco', line 2"):
+    with pytest.raises(sync.Refused, match="private term #1, line 2") as exc:
         sync.sanitize("ok\nsee SecretCo-plan\n", ".md", TERMS)
+    assert "secretco" not in str(exc.value).lower()
+    with pytest.raises(sync.Refused, match="private term #2, line 1"):
+        sync.sanitize("other-term\n", ".md", [*TERMS, "other-term"])
     assert sync.sanitize("notsecretco secretcoish\n", ".md", TERMS)
 
 
@@ -208,10 +211,9 @@ def test_refused_file_is_not_written_and_exits_1(repos, capsys):
     stale.write_text("stale\n")
     assert run(root) == 1
     assert stale.read_text() == "stale\n"
-    assert (
-        "REFUSED .claude/rules/a.md: private term 'secretco', line 1"
-        in capsys.readouterr().out
-    )
+    out = capsys.readouterr().out
+    assert "REFUSED .claude/rules/a.md: private term #1, line 1" in out
+    assert "secretco" not in out.lower()
 
 
 def test_missing_terms_file_fails_closed(repos, capsys):
