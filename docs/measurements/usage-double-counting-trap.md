@@ -1,7 +1,7 @@
 # The trap: summing usage records inflates token totals about 3.4x
 
 If you add up the `usage` objects in a Claude Code transcript record by record, you overcount. In the
-session where I caught it, 173 assistant records were 51 real API calls. That is a factor of about 3.4
+session where I caught it, 173 assistant records were 51 real API calls. That's a factor of about 3.4
 on both call count and tokens.
 
 ## Why
@@ -11,18 +11,19 @@ tool call. Every one of those records carries a full copy of the same `usage` ob
 response. One API call that thinks, writes a sentence and calls two tools becomes four records with
 four identical usage objects.
 
-The factor is not a constant. It is the average number of content blocks per call, so it moves with
+The factor isn't a constant. It's the average number of content blocks per call, so it moves with
 how your sessions run. Mine was about 3.4 in that session.
 
 ## The fix
 
-Dedupe by `requestId`. Fall back to `message.id` when it is missing. Count each request's usage once.
+Dedupe by `requestId`, falling back to `message.id` when it's missing, and count each request's usage
+once.
 
 ## The opposite trap
 
-The block content is split across those records, not duplicated. Summing content lengths per record is
-correct. Only `usage` is copied. If you dedupe content the same way you dedupe usage, you undercount
-the content instead.
+The block content is split across those records and isn't duplicated, so summing content lengths per
+record is correct. Only `usage` is copied. If you dedupe content the same way you dedupe usage, you
+undercount the content instead.
 
 ## Check it yourself
 
@@ -51,7 +52,7 @@ for line in open(sys.argv[1]):
 print(f"records={records} calls={len(seen)} inflation={naive / max(deduped, 1):.2f}x")
 ```
 
-If `records` equals `calls`, the trap does not apply to your transcripts. If `records` is larger,
+If `records` equals `calls`, the trap doesn't apply to your transcripts. If `records` is larger,
 anything that sums usage per record overstates your spend by the printed factor.
 
 ## Why it matters

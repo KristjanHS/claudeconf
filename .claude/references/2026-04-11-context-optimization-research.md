@@ -43,11 +43,11 @@ A skill whose SKILL.md is one command costs ~85 tok of always-loaded description
 ### 5. Replace runtime environment probes with cwd pattern-matching
 `[ -f /.dockerenv ]` and `test -d /workspaces` before every push is a per-session roundtrip. The cwd from the Environment block already tells you: `/workspaces/...` = devcontainer, `/home/<user>/projects/...` = WSL host. Encode the disambiguation in the rule itself.
 
-## Measured cost model (2026-07-09) — supersedes "cache_read dominates"
+## Measured cost model — supersedes "cache_read dominates"
 
 Full analysis: `~/projects/dotfiles/docs/research_results/context-cost-model.md`. Distilled:
 
-- **The bill is three near-equal thirds**, not one term: cache_read 35% / cache_write 33% / output 30% / fresh input 2% (1,504 deduped API calls, 126.4M context tokens). cache_read is huge in token count and modest in cost because it bills at `0.1×`.
+- **The bill is three near-equal thirds**, not one term: cache_read 35% / cache_write 33% / output 30% / fresh input 2% (API calls deduped by request id). cache_read is huge in token count and modest in cost because it bills at `0.1×`.
 - **Price of a token entering context** = `1.25 + 0.1 × (calls remaining)`. Measured: each entering token is re-read ~13.4×, so it averages ~2.6× base input. A 10k-token read with 30 calls left costs ~42k billed tokens; delegated to a subagent returning a conclusion, ~2k.
 - **Output is 30% of the bill and 73% of it is unpersisted reasoning.** Prose is ~2.4% of the bill — not a lever. `Write`-vs-`Edit` is ~1.3% — not a lever.
 - **Batching is the top lever (~16%)**: an avoided API call saves the context re-read *and* the reasoning tokens it would regenerate (≈13k billed tokens). 84% of tool-bearing calls currently carry exactly one tool.

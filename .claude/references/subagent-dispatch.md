@@ -15,7 +15,7 @@ So **delegation never saves a round-trip.** It is purely a content-size trade, a
 Worked, from the 2026-07-10 crash-dash chain:
 - `git status --short` emitted 114 chars ≈ 30 tokens. Inline, that costs ~190 billed tokens over 50 remaining turns (`1.25×30` to cache, `0.1×30×50` to re-read) ≈ **$0.001**. Delegated, the parent still spends ~300 *output* tokens writing the brief (output is the 5×-priced line) and the report re-enters context anyway, plus ~15k of Haiku prefix from zero: ≈ **$0.04, roughly 40× worse — and you still pay the parent round-trip.** Delegating small-output recon is strictly a loss.
 - One bare `git diff` emitted 7,804 chars ≈ 2,000 tokens; keeping it out over 58 remaining turns saves ~11.6k tokens — which roughly *cancels* the sub-agent's cost. A wash, and the wrong question: the rule (`CLAUDE.md` git-recon bullet, impag step 4a) says don't run it at all. **Eliminating overproduction beats optimizing transportation** — check whether the call is needed before deciding where to run it.
-- Five `git show HEAD:<blob>` extractions feeding python diffs to answer "did the regen still match" — thousands of tokens of JSON in, one line of verdict out. **This is the shape that pays**: one dispatch, one sentence back. Same shape as `git show BASE..HEAD` inside the step-6 `code-reviewer`, and as a history audit ("which of these 40 commits touched X").
+- Five `git show HEAD:<blob>` extractions feeding python diffs to answer "did the regen still match" — thousands of tokens of JSON in, one line of verdict out. **This is the shape that pays**: one dispatch, one sentence back. Same shape as `git show BASE..HEAD` inside the step-6 `code-reviewer`, and as a history audit ("which of these commits touched X").
 
 ## Never delegate mutating git; read-only git is fine
 
@@ -52,7 +52,7 @@ When a command will plausibly exceed the 2-minute Bash default (full test suites
 
 ## Research subagents for codebase spelunking
 
-For broad exploration that would take ≥3 Glob/Grep rounds, dispatch `Agent(subagent_type="Explore")` instead of polling the main context across rounds. Only the final consolidated summary comes back; intermediate searches never pollute main-context tokens. Use for "where is X handled" / "what's the architecture of Y" / "enumerate all call sites of Z". Pick `Plan` for design questions (read-only), `general-purpose` when you need tool-write access mid-investigation.
+For broad exploration that would take ≥3 Glob/Grep rounds, dispatch `Agent(subagent_type="Explore")` instead of polling the main context across rounds. Only the final consolidated summary comes back; intermediate searches never pollute main-context tokens. Use for "where is X handled" / "what's the architecture of Y" / "enumerate all call sites of Z". Pick `Plan` for design questions (read-only), `general-purpose` when you need tool-write access mid-investigation. Web search and fetching/reading URLs → `web-research`, never `Explore`/`general-purpose`.
 
 ## Worktree for multi-file features
 
@@ -81,7 +81,7 @@ After dispatching a background agent (e.g. a code-reviewer), the harness re-invo
 
 ## Code-review dispatch — evidence
 
-Benched 2026-07-09: the bundled `/code-review` bought no extra recall over a fresh `code-reviewer` sub-agent at ~14× the tokens — hence its `user-invocable-only` gate in `settings.json`; typed bare in an xhigh session it silently escalates to a background workflow (one finder per angle + an independent verifier per candidate). Defect-class triage example, 2026-07-18: a Nice-to-have "docblock overstates the shape" finding, treated as a class and grepped file-wide, surfaced three more false docblocks in the same file.
+Benched: the bundled `/code-review` bought no extra recall over a fresh `code-reviewer` sub-agent at ~14× the tokens — hence its `user-invocable-only` gate in `settings.json`; typed bare in an xhigh session it silently escalates to a background workflow (one finder per angle + an independent verifier per candidate). Defect-class triage example, 2026-07-18: a Nice-to-have "docblock overstates the shape" finding, treated as a class and grepped file-wide, surfaced three more false docblocks in the same file.
 
 ## Secrets: brief the guard, or the subagent echoes the value
 
@@ -118,7 +118,7 @@ Two failure modes, both 2026-08-04, both invisible in the transcript because the
 ## Size ONE dispatch to ONE committable slice — a multi-slice brief has no ceiling
 
 2026-09-08, crash-dash business-day feed-lag qimpag: one executor was briefed to carry **four**
-committable slices in a single dispatch. It burned **38M cache-read across 212 turns** — the
+committable slices in a single dispatch. It burned **over 300× the cache-read of a single-slice dispatch** — the
 sub-agent's own context grows with every file it opens, and each later turn re-reads the whole
 accumulated prefix, so a brief spanning N slices pays the sum of N prefixes, not N times a small one.
 Two dispatches later in the same session, each scoped to a **single finding with its target files

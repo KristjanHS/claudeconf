@@ -24,7 +24,7 @@ each one.
 ## Quick start
 
 Start with the statusline from the GIF. It shows how much of the session's token budget you've used,
-and needs `bash`, `jq` and `git`. The statusline is 23 lines of bash, short enough to read before you run it;
+and needs `bash`, `jq` and `git`. The statusline is one bash script, short enough to read before you run it;
 [`tests/test_statusline.py`](tests/test_statusline.py) pins its claims (no network, no writes, no escapes from data).
 
 ```sh
@@ -69,7 +69,7 @@ fires. The table is generated from the repo, and `make test` fails when it goes 
 | Always loaded: `CLAUDE.md` | 2,872 bytes (~718 tokens) |
 | Path-gated rules | 9 |
 | References | 23 |
-| On demand: rules + references | 241,474 bytes |
+| On demand: rules + references | 241,494 bytes |
 | Statusline budget window | 300,000 tokens |
 | Budget soft bands | 120,000 / 150,000 / 175,000 tokens |
 | Budget hard stop | 200,000 tokens |

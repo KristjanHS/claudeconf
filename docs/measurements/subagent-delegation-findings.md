@@ -1,9 +1,9 @@
 # When delegating to a sub-agent is worth the tokens
 
-This one is a literature review, not a measurement of mine. I needed a rule for when my implementation
-skill (`impag`) should hand a task to a sub-agent and when it should edit directly. The figures below
-are other people's, with sources. My confidence is high on the multipliers and the general rule, and
-medium on the exact break-even for my own workload, which I did not measure here.
+This one is a literature review. I didn't measure any of it myself. I needed a rule for when my
+implementation skill (`impag`) should hand a task to a sub-agent and when it should edit directly. The
+figures below are other people's, with sources. I'm confident in the multipliers and the general rule,
+and only moderately confident in the exact break-even for my own workload, which I didn't measure here.
 
 ## The short version
 
@@ -26,11 +26,11 @@ tasks than research does.
 
 1. The work is truly parallel: independent tasks on disjoint files that do not need each other's
    intermediate state.
-2. The task needs reading more than about 3 to 4 large files, or long tool output, whose noise you do
-   not want in the main thread. The sub-agent returns a conclusion and the dumps stay in its context.
+2. The task needs reading more than about 3 to 4 large files, or long tool output, whose noise you
+   don't want in the main thread. The sub-agent returns a conclusion and the dumps stay in its context.
    This is the strongest signal in the sources.
 3. The output would not fit in one context window, or the task spans many complex tools.
-4. You want an independent view: code review, verification. A fresh context has not inherited the
+4. You want an independent view: code review, verification. A fresh context hasn't inherited the
    author's rationalizations.
 5. The task is valuable enough to justify a 4x to 15x spend.
 
@@ -50,9 +50,9 @@ Dispatch a sub-agent only if at least one holds:
 - it runs in parallel with an independent sibling task; or
 - it is review or verification that should have an independent context.
 
-Otherwise edit directly. Delegation is the exception that has to be justified, not the default. My
+Otherwise edit directly. Editing directly is the default, and delegation has to be justified. My
 skill had the right rule written as a footnote and "one sub-agent per task" written as the operative
-step, and the operative step is what the model followed.
+step, and the model followed the operative step.
 
 ## How this fits my own measurements
 
@@ -64,9 +64,9 @@ and not about every task.
 
 ## What this does not show
 
-I did not measure the break-even for my own tasks. The multipliers come from research-style workloads
+I didn't measure the break-even for my own tasks. The multipliers come from research-style workloads
 and may not carry over to implementation work. The file-count threshold is a heuristic from a blog
-post, not a measured cut.
+post and isn't a measured cut.
 
 ## Sources
 

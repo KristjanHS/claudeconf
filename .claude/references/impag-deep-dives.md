@@ -59,13 +59,13 @@ When the plan schedules ONE full-range review at its final stage and a budget wr
 > and it is gated `user-invocable-only` — suggest it to the *user* to filter false positives, never invoke it yourself to widen the net.
 > Record the registration gap in the retro. Don't silently degrade.
 >
-> **A deferred-review BASE SHA is a claim, and it rots exactly like a line cite.** A review deferred by plan design accumulates unrelated waves behind its recorded base — one reached 271 commits / 206 files / 40k lines before anyone re-measured. Before briefing a reviewer, run `git log --oneline <base>..HEAD | wc -l`; a 3-digit count means the base is **wrong**, not that the diff is big. The fix is body step 6's RE-MEASURE directive.
+> **A deferred-review BASE SHA is a claim, and it rots exactly like a line cite.** A review deferred by plan design accumulates unrelated waves behind its recorded base — one had accumulated hundreds of unrelated commits before anyone re-measured. Before briefing a reviewer, run `git log --oneline <base>..HEAD | wc -l`; a 3-digit count means the base is **wrong**, not that the diff is big. The fix is body step 6's RE-MEASURE directive.
 
 (Step 8's prune-fully-merged-branches how-to and the permanent-branch report shape are **inlined in the body** — both are normal-path how-to every finish needs, so an L3 split saved nothing. Moved 2026-07-24 / 2026-07-25.)
 
 ## Steps 1/3 + Rules — token-efficiency levers (evidence)
 
-2026-07-02 crash-dash qimpag retro: a planning-only pass hit 149k context in 14 min / 30 API calls (~3.26M cumulative cache-read — inflated, and *not* the dominant cost; see the 2026-07-09 correction at the end of this paragraph).
+2026-07-02 crash-dash qimpag retro: a planning-only pass hit 149k context in 14 min / 30 API calls (~3.26M cumulative cache-read — inflated, and *not* the dominant cost; see the correction at the end of this paragraph).
 The questions round cost only ~8k; the budget went to recon-in-parent and full-doc reads: full Read of the growing multi-stage design doc +14.7k (a later 4.3k `grep -A40` of the same doc proved sufficient), full `roadmap.md` read +4.3k just to pick one item, inline plan-authoring recon +16.3k, and post-commit test recon +17.1k whose only deliverable was a 488-byte roadmap note.
 These drove step 1's scoped plan-load, gate clause (d), and the two late-session/per-stage Rules bullets.
 That tension (`/retro` on a ~142k context adds ~8k more at peak) is resolved as of 2026-07-16 by step 9's budget-deferral: past the 4f zone, retro is owed via project_state's Next-action and runs at the next chained session's small prefix. Step 9 is also capture-gated the same date: only a concrete capture item earns a retro — stage-done/task-count alone never do.
@@ -81,7 +81,7 @@ Two payload-side findings from the same run: a bare `git diff` (7,804 chars) iss
 and `git show HEAD:calibration.json` was re-shelled inside **five** separate python blocks instead of cached once.
 Lever ordering at impag's context depths: (1) fewer round-trips, (2) smaller prefix, (3) fresh reads off the main thread. Trimming per-call output moves nothing.
 
-**2026-07-09 correction (measured, 32 sessions).** The token figures above were summed per JSONL record, but Claude Code copies `message.usage` onto *every* content block, so per-record sums over-count API calls and tokens by ~3.4× — dedupe by `requestId`.
+**Correction (measured across sessions).** The token figures above were summed per JSONL record, but Claude Code copies `message.usage` onto *every* content block, so per-record sums over-count API calls and tokens by ~3.4× — dedupe by `requestId`.
 Re-measured, the bill is ~35% cache_read / ~33% cache_write / ~30% output: cache_read is the largest line but **not** "the dominant cost", and ~73% of output is unpersisted reasoning (so trimming prose caps out at ~2.4%).
 The TTL-expiry observation above is **confirmed but small** (~1.6% of the bill); most cold prefix re-writes come from mid-session prefix mutation (`ToolSearch` schema fetches, `Skill` body injection), not idle gaps.
 The levers these bullets drive — scoped reads, subagent delegation, low-context stopping points — all survive; only the "cache_read dominates" framing was wrong. Full model → `~/projects/dotfiles/docs/research_results/context-cost-model.md`.
@@ -182,9 +182,9 @@ This is the one per-task dispatch that is **not** a budget regression: it replac
 
 ## Step 4f — the ~45-turn session boundary (evidence)
 
-Measured 2026-08-09 over 102 sessions (crash-dash session-token audit §I8):
+Measured in a session-token audit (crash-dash session-token audit §I8):
 the **median session is 68 turns**; impag sessions average **83** (qimpag 89) against **55** for sessions that load no skill; **62% of all token volume sits past turn 40**, and a turn at position 90 costs **2.3×** a turn at position 10.
-The 3,395 turns past position 40 cost 433.6M tokens; re-run at the 21–40 band rate (~88k/turn) they cost 299M — a **~134M ≈ 19%** saving — and at the 1–20 rate (62k), 210M, a **32%** ceiling. The extra ~85 session starts cost ~51k of cold prefix each ≈ 4.3M, i.e. 3% of the saving.
+Re-run at the 21–40 band rate (~88k/turn), the turns past position 40 cost **~19%** less of total volume, and at the 1–20 rate (62k), a **32%** ceiling. The extra session starts cost ~51k of cold prefix each, i.e. 3% of the saving.
 
 **Why it is a step and not a Rules bullet.** Round 1 shipped the same boundary as a global `CLAUDE.md` §Interaction Style advisory ("a per-item decision loop triages ~8 items or ~40 turns, then writes the remainder back to the plan file and ends the session"). It did not bind: the sessions that overran it were specifically the ones running a skill whose own `## Process` told them to drive a plan to completion — **prose in file A lost to prose in file B**.
 The mechanism already existed (the plan file is the handoff state — `skills/impag/SKILL.md` step 4f); only the trigger was missing, so the trigger moved into the binding step sequence at 4f, beside the budget check, and the `CLAUDE.md` paragraph shrank to a pointer in the same burst (one in, one out — `~/.claude/rules/claude-md-edits.md`).
