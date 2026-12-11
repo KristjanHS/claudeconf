@@ -185,7 +185,7 @@ check goes inert") and the per-repo regex footnotes are maintenance detail. → 
 
 ## 8. Unnecessary complexity
 
-The README is not just long. It is a small software system. Roughly **1,880 lines of code maintain a
+The README is not just long. It is a small software system. Roughly **1,880 lines of tooling maintain a
 503-line page.**
 
 | Machinery | Size | Verdict |

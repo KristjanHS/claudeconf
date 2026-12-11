@@ -106,13 +106,16 @@ def resolve(src, tmp):
 
 
 def term_rules(terms):
-    return [
-        (
-            f"term#{n}",
-            re.compile(rf"(?<![A-Za-z0-9_]){re.escape(t)}(?![A-Za-z0-9_])", re.I),
-        )
-        for n, t in terms
-    ]
+    """Literal terms, or `re:<regex>` lines; both case-insensitive and word-bounded."""
+    rules = []
+    for n, t in terms:
+        body = f"(?:{t[3:].strip()})" if t.startswith("re:") else re.escape(t)
+        try:
+            rx = re.compile(rf"(?<![A-Za-z0-9_]){body}(?![A-Za-z0-9_])", re.I)
+        except re.error as e:
+            raise sl.InputError(f"denylist line {n}: bad regex ({e})") from None
+        rules.append((f"term#{n}", rx))
+    return rules
 
 
 def text_hits(text, rules):

@@ -267,6 +267,14 @@ def test_text_rules(text, rules):
     assert gate.text_hits(text, gate.term_rules([(1, fixture.TERM)])) == rules
 
 
+def test_regex_term_lines():
+    rules = gate.term_rules([(1, fixture.TERM), (2, r"re:zq\d+ units|zqalt")])
+    assert gate.text_hits("has ZQ12 units", rules) == {"term#2"}
+    assert gate.text_hits("xzq12 units, zqalto, re:zq", rules) == set()
+    with pytest.raises(gate.sl.InputError, match="line 3"):
+        gate.term_rules([(3, "re:(")])
+
+
 def _zip(**members):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:

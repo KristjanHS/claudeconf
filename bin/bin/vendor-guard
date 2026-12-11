@@ -129,7 +129,7 @@ copyin() {
 }
 
 submodule() {
-  local s=$1 doc=$2 mode oid _ head ent dirty odd=() names=()
+  local s=$1 doc=$2 mode oid _ head ent dirty odd=(); declare -A nm=()
   read -r mode oid _ < <(sg ls-files -s -- "$s")
   [ "${mode:-}" = 160000 ] || die 2 "not a submodule (no gitlink in the index): $s"
   reviewed "$s" "$doc" "$oid"
@@ -148,10 +148,15 @@ submodule() {
     || { fail "$s" "gitlink commit $oid not in the submodule's objects"; return; }
   while IFS= read -r -d '' ent; do
     read -r mode _ <<<"${ent%%$'\t'*}"
-    case $mode in 100644|100755) names+=("${ent#*$'\t'}") ;; *) odd+=("${ent#*$'\t'} (mode $mode)") ;; esac
+    case $mode in 100644|100755) nm[${ent#*$'\t'}]=1 ;; *) odd+=("${ent#*$'\t'} (mode $mode)") ;; esac
   done < "$tmp/st"
   [ ${#odd[@]} -eq 0 ] || failist "$s" "non-regular entries" "${odd[@]}"
-  bannedlist "$s" "launch-time names" "${names[@]}"
+  # A checked-out tree loads whatever its own index holds (as gitlink() scans it), under --staged too.
+  if [ "$(subgit "$s" rev-parse --show-toplevel 2>/dev/null)" = "$top/$s" ]; then
+    subgit "$s" ls-files -z > "$tmp/sv" || { san "$s"; die 2 "git ls-files failed in submodule $REPLY"; }
+    while IFS= read -r -d '' ent; do nm[$ent]=1; done < "$tmp/sv"
+  fi
+  bannedlist "$s" "launch-time names" "${!nm[@]}"
 }
 
 # Unguarded gitlink: only a checked-out tree loads - scan the gitlink commit's tree (if in its objects) + the checkout's index.
@@ -190,7 +195,7 @@ for d in "${!all[@]}"; do
   fi
   n=$((n + 1)); copyin "$d"
 done
-for i in "${!subs[@]}"; do n=$((n + 1)); submodule "${subs[$i]}" "${docs[$i]}"; unset 'gl[${subs[$i]}]'; done
+for i in "${!subs[@]}"; do n=$((n + 1)); s=${subs[$i]}; submodule "$s" "${docs[$i]}"; unset 'gl[$s]'; done
 for s in "${!gl[@]}"; do gitlink "$s" "${gl[$s]}"; done
 
 [ "$fails" -eq 0 ] || { echo "vendor-guard: $fails failure(s) - vendored code differs from its review" >&2; exit 1; }

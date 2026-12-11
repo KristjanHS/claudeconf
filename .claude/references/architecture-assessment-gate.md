@@ -28,14 +28,14 @@ confirm and honor it, don't re-open. Otherwise assess if **≥1** holds:
 **2. Who does the assessment?** — follow the **existing delegation gate**, don't invent
 a trigger:
 
-| Dispatch `Plan` (opus/medium, pinned) | Assess inline (no dispatch) |
+| Dispatch `Plan` (inherit = main model, medium pinned) | Assess inline (no dispatch) |
 |---|---|
 | Authoring a multi-stage execution plan from scratch (`Plan`'s literal job) | The deliverable is a scoring matrix the caller already produces natively |
-| Assessment needs a subsystem **not in the caller's context**, at polluting depth | Facts already in context **and** caller is Opus-capable + interactive (mybrain) |
+| Assessment needs a subsystem **not in the caller's context**, at polluting depth | Facts already in context **and** caller is Opus-or-above + interactive (mybrain) |
 | Caller is **full-auto** (impag), whose discipline forbids inline bulk reads | You'd be firing `Plan` to "use Plan," not because a fresh deep-read is needed |
-| High blast-radius / hard-to-reverse — fresh-context Opus judgment de-risks | Greenfield / isolated |
+| High blast-radius / hard-to-reverse — fresh-context main-model judgment de-risks | Greenfield / isolated |
 
-Dispatching `Plan` when the facts are already in an interactive Opus caller's context,
+Dispatching `Plan` when the facts are already in an interactive Opus-or-above caller's context,
 or just to produce a matrix the caller builds anyway, is **ceremony** — it re-reads what
 you hold and trains the gate into noise. Reserve it for a genuine fresh deep-read.
 

@@ -16,6 +16,8 @@ END_MARKER = "<!-- context-cost:end -->"
 LINK = re.compile(r"\]\(([^)#]+)(?:#[^)]*)?\)")
 
 COST_MODEL = "docs/measurements/context-cost-model.md"
+# Its summary sentence is checked against its own table by test_outcome_table.py.
+OUTCOMES = "docs/measurements/outcomes.md"
 # (metric cell, figure cell, linked page, contexts the page must state)
 EXPECTED = [
     (
@@ -62,6 +64,18 @@ EXPECTED = [
         "no more findings, ~14× the tokens",
         "docs/delivery-process.md",
         ("found no more than a plain fresh subagent and used about 14× the tokens",),
+    ),
+    (
+        "Agent commits later reverted, per repo",
+        "0–1%",
+        OUTCOMES,
+        ("Across the four repos, 0–1% of agent commits were later reverted",),
+    ),
+    (
+        "Agent commits that fix a review finding, per repo",
+        "1–17%",
+        OUTCOMES,
+        ("and 1–17% fix a review finding.",),
     ),
 ]
 

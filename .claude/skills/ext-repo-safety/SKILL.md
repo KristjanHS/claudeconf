@@ -6,7 +6,7 @@ description: Vet an external repo.
 # External repo safety check
 
 Threat model, isolation tiers, sandbox and settings hardening:
-the author's private hardening plan. This skill is the operational check.
+the author's private hardening guide. This skill is the operational check.
 
 ## 0. Trust tier — decide before touching anything
 

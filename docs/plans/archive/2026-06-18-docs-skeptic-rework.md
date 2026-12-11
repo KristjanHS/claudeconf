@@ -102,7 +102,7 @@ DRY action in this phase: the budget-governor "shared 130k + measurement" paragr
 
 ### Phase 4 — `docs/2026-06-18-claudeconf-design.md` (collapse author-diary)
 
-- Collapse the "Portability decision (key) — superseded" section to its 2-sentence conclusion (exact, zero-dep, ~40 LOC inlined reader).
+- Collapse the "Portability decision (key) — superseded" section to its 2-sentence conclusion (exact, zero-dep, ~40-line inlined reader).
 - Move the "superseded / reverted / bytes-4 saga" narrative into the existing archived plan `docs/plans/archive/2026-06-18-budget-hook-exact-portable-tokens.md`. It likely already lives there, so verify; if so, just delete the saga from the design doc and point to the archive (Finding 6).
 - Update the "Audience" section to match decision 1 (skeptic, not just "co-workers already using Claude Code").
 

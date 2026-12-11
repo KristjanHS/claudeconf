@@ -51,10 +51,10 @@ imports beyond what the hook already has (`json`, `os`/`pathlib`).
 
 | Approach | Verdict |
 |---|---|
-| **Inline tail-reader** (chosen) | Exact, compaction-aware, zero deps, ~40 LOC, matches statusline. |
+| **Inline tail-reader** (chosen) | Exact, compaction-aware, zero deps, ~40 lines, matches statusline. |
 | Keep `bytes/4` | Rejected — the inaccuracy it documents is now avoidable. |
 | Read usage from the PostToolUse stdin payload | Rejected — PostToolUse payload is not documented to carry `context_window.current_usage` (that field is statusline-specific); the transcript tail is the reliable, version-stable source. |
-| `pip install token_monitor` / vendor the whole package | Rejected — not on PyPI, and only one trivial function is needed. Inlining ~40 LOC beats a dependency. |
+| `pip install token_monitor` / vendor the whole package | Rejected — not on PyPI, and only one trivial function is needed. Inlining ~40 lines beats a dependency. |
 
 ### New function (shape)
 

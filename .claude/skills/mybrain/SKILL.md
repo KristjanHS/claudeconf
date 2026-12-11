@@ -44,7 +44,7 @@ If too large for a single design, break it into sub-projects: which pieces are i
 ### 1. Understand Context
 
 - **Recon through the delegation gate, not blanket reads** — delegation pays only when the session is long enough to re-bill the saved read (Deep mode, or Quick well past its opening turns — a short Quick step 1 rarely clears the startup, so lean inline). Dispatch `Explore` (Haiku) for a condensed brief when grounding needs a genuinely large unheld file (≥~800 lines), ≥2 such large reads, or a broad "where/how is X" sweep (≥3 grep rounds); otherwise inline-read — a single sub-~800-line file, a bounded grep + narrow window, anything already in context, recent commits, or a named doc. (Threshold + cost model → `~/.claude/references/subagent-dispatch.md`.)
-- **External research: delegate the sweep, inline the one-off** — same cost floor as recon. Run inline a single quick lookup (one `WebSearch`/`WebFetch` whose small answer the design needs verbatim); dispatch `general-purpose` with web tools — or the `deep-research` skill for a genuinely large multi-source question — for a multi-source investigation or a library/approach comparison, so only the synthesis enters the brainstorm.
+- **External research: delegate the sweep, inline the one-off** — same cost floor as recon. Run inline a single quick lookup (one `WebSearch`/`WebFetch` whose small answer the design needs verbatim); for a multi-source investigation or a library/approach comparison, dispatch `web-research` — it searches and reads (never `general-purpose` or `Explore`) — or use the `deep-research` skill for a genuinely large question — so only the synthesis enters the brainstorm.
 - Ask about background: what exists already, what prompted this, who is the audience, what constraints matter
 - Do NOT assume context -- ask
 
@@ -184,7 +184,7 @@ Per-step detail + gate examples → `~/.claude/references/iterative-spec-loop.md
 
 ## Model routing
 
-Mirrors `impag`: the **main brainstorm runs on Opus at `medium` effort** (the session default) -- every clarifying question and design section inherits its judgement, so a downshift there cascades.
+Mirrors `impag`: the **main brainstorm runs on Fable at `medium` effort** (the session default) -- every clarifying question and design section inherits its judgement, so a downshift there cascades.
 **Omit the `model` param by default** — unset runs the frontmatter pin (model-swap's control point); an explicit `model:` overrides the pin yet keeps pinned effort (no per-call knob). Pass one only where the table deliberately differs from the pin (tier labels = baseline pins, not params to copy) — never `sonnet` (retired).
 
 Per-dispatch table -- architecture-assessment grounding (2.6), spec review (7), external research (1/3), ideation techniques (2.5) -- plus the `Explore`-pins-to-`low` caveat → `~/.claude/references/mybrain-deep-dives.md` §Model routing. Skip it entirely on a run that dispatches nothing.

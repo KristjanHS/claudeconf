@@ -11,3 +11,6 @@ __pycache__/
 # Personal local settings (excludes the project CLAUDE.md from double-loading
 # atop the global one); not part of the published catalog
 .claude/settings.local.json
+
+# uv lockfile: pyproject.toml declares no dependencies
+uv.lock

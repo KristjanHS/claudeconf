@@ -80,10 +80,11 @@ fires. The table is generated from the repo, and `make test` fails when it goes 
 Regenerate: `python3 scripts/context_cost.py --readme README.md`
 <!-- context-cost:end -->
 
-What a session costs and what the levers buy, as ratios copied from the linked pages. `make test` fails
-if a page stops stating its figure. I don't measure delivery speed or defect rates, so there are no outcome rows.
+What a session costs, what the levers buy and how agent commits turned out, as ratios copied from the
+linked pages. `make test` fails if a page stops stating its figure. The outcome rows come from the git
+history of this repo and the three projects built with it; I don't measure delivery speed or defect rates.
 
-| Cost or lever | Figure | Source |
+| Cost, lever or outcome | Figure | Source |
 |---|---|---|
 | Share of the bill that is cache reads | 35.1% | [cost model](docs/measurements/context-cost-model.md) |
 | A token once it enters context, vs its list price | ~2.6x | [cost model](docs/measurements/context-cost-model.md) |
@@ -91,8 +92,10 @@ if a page stops stating its figure. I don't measure delivery speed or defect rat
 | Deferred tool schemas: saving vs cache penalty | at least ~6x at the central footprint estimate (range ~2.5x–10x) | [deferred tools](docs/measurements/deferred-tools-net-measurement.md) |
 | Batching independent tool calls (projected, not tested) | ~16% of the bill | [cost model](docs/measurements/context-cost-model.md) |
 | Bundled `/code-review` vs a plain fresh reviewer | no more findings, ~14× the tokens | [delivery process](docs/delivery-process.md#what-is-measured) |
+| Agent commits later reverted, per repo | 0–1% | [outcomes](docs/measurements/outcomes.md) |
+| Agent commits that fix a review finding, per repo | 1–17% | [outcomes](docs/measurements/outcomes.md) |
 
-More: [delivery process](docs/delivery-process.md), [guardrails](docs/guardrails.md), [measurements](docs/measurements/README.md) and an [AI code-debt taxonomy](docs/ai-debt/README.md).
+More: [delivery process](docs/delivery-process.md), [guardrails](docs/guardrails.md), [measurements](docs/measurements/README.md), an [AI code-debt taxonomy](docs/ai-debt/README.md) and [what didn't work](docs/what-didnt-work.md).
 
 ## Costs and limits
 

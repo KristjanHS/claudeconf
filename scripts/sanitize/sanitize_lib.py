@@ -146,7 +146,8 @@ def check_companions(m, environ=os.environ):
 
 
 def load_terms(path):
-    """[(line_no, term)]; `#` starts a comment; zero terms -> InputError."""
+    """[(line_no, term)]; `#` starts a comment; zero terms -> InputError.
+    A `re:<regex>` term is compiled by gate.term_rules (so a regex cannot contain `#`)."""
     try:
         lines = Path(path).read_text().splitlines()
     except OSError as e:
