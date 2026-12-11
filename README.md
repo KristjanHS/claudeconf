@@ -4,6 +4,7 @@ How I keep coding-agent output trustworthy: the rules, hooks, gates and review l
 
 [![Secret scan](https://github.com/KristjanHS/claudeconf/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/KristjanHS/claudeconf/actions/workflows/gitleaks.yml)
 [![Tests](https://github.com/KristjanHS/claudeconf/actions/workflows/tests.yml/badge.svg)](https://github.com/KristjanHS/claudeconf/actions/workflows/tests.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/KristjanHS/claudeconf/badge)](https://scorecard.dev/viewer/?uri=github.com/KristjanHS/claudeconf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [System](docs/system.md) · [Catalog](docs/catalog.md) · [Adopt](ADOPT.md) · [Changelog](CHANGELOG.md)

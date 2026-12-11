@@ -1,4 +1,4 @@
-"""Public docs (README.md, ADOPT.md, CHANGELOG.md, docs/*.md — not docs/plans) carry no "fold"
+"""Public docs (README.md, ADOPT.md, CHANGELOG.md, SECURITY.md, docs/*.md — not docs/plans) carry no "fold"
 wording and no private term.
 
 Terms come from `$DOTFILES/claudeconf-publish/private-terms.txt`
@@ -26,6 +26,7 @@ def public_docs() -> list[Path]:
         REPO_ROOT / "README.md",
         REPO_ROOT / "ADOPT.md",
         REPO_ROOT / "CHANGELOG.md",
+        REPO_ROOT / "SECURITY.md",
         *sorted((REPO_ROOT / "docs").glob("*.md")),
     ]
 
