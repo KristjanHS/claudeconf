@@ -203,7 +203,7 @@ def _hub_setup(tmp_path: Path) -> tuple[Path, Path]:
     cfg = write_config(
         tmp_path,
         f'[[repo]]\nname = "pub"\npath = "{pub.name}"\nhub = true\n'
-        'url = "https://example.invalid/pub"\n'
+        'url = "https://example.invalid/pub"\nabout = "a test repo"\n'
         f'[[repo]]\nname = "priv"\npath = "{priv.name}"\n'
         f'[[repo]]\nname = "bare"\npath = "{priv.name}"\nhub = true\n',
     )
@@ -220,12 +220,12 @@ def test_hub_write_then_check(tmp_path):
     assert raw.startswith(f"# hub\r\n{HUB_START}".encode())
     assert raw.endswith(f"{HUB_END}\r\nafter\r\n".encode())
     lines = raw.decode().splitlines()
-    assert "| Repo | CI gates |" in lines
     assert (
-        "| [pub](https://example.invalid/pub) | Lint, pr.yml, Tests, Queue, str.yaml |"
-        in lines
+        "- [pub](https://example.invalid/pub), a test repo."
+        " CI gates: Lint, pr.yml, Tests, Queue, str.yaml" in lines
     )
-    assert "| bare | — |" in lines
+    assert "- bare. CI gates: none" in lines
+    assert f"CI gates: {stats.CI_DEFINITION}." in lines
     assert "priv" not in raw.decode()
     assert stats.main(["--config", str(cfg), "--hub", str(hub), "--check"]) == 0
 
@@ -233,7 +233,7 @@ def test_hub_write_then_check(tmp_path):
 def test_hub_check_stale_leaves_file_untouched(tmp_path):
     cfg, hub = _hub_setup(tmp_path)
     stats.main(["--config", str(cfg), "--hub", str(hub)])
-    stale = hub.read_bytes().replace(b"| Lint, ", b"| Lint2, ")
+    stale = hub.read_bytes().replace(b": Lint, ", b": Lint2, ")
     assert stale != hub.read_bytes()
     hub.write_bytes(stale)
     assert stats.main(["--config", str(cfg), "--hub", str(hub), "--check"]) == 1
@@ -245,3 +245,25 @@ def test_hub_without_markers_exits_2(tmp_path, capsys):
     hub.write_text("# hub, no markers\n")
     assert stats.main(["--config", str(cfg), "--hub", str(hub)]) == 2
     assert hub.read_text() == "# hub, no markers\n"
+
+
+def test_skip_missing_skips_absent_repos_and_a_hub_that_needs_one(tmp_path, capsys):
+    cfg, hub = _hub_setup(tmp_path)
+    stale = make_repo(tmp_path, WORKFLOWS, "stale")
+    (stale / "README.md").write_text(
+        f"{stats.BLOCK_MARKERS[0]}\nold\n{stats.BLOCK_MARKERS[1]}\n"
+    )
+    with cfg.open("a") as f:
+        f.write('[[repo]]\nname = "gone"\npath = "absent"\nhub = true\n')
+        f.write('[[repo]]\nname = "stale"\npath = "stale"\n')
+    before = hub.read_bytes()
+    assert stats.main(["--config", str(cfg), "--check"]) == 2
+    assert stats.main(["--config", str(cfg), "--check", "--skip-missing"]) == 1
+    assert "stale: " in capsys.readouterr().err
+    assert stats.main(["--config", str(cfg), "--skip-missing"]) == 0
+    assert "### stale" in (out := capsys.readouterr().out) and "### gone" not in out
+    hub_args = ["--config", str(cfg), "--hub", str(hub), "--skip-missing"]
+    assert stats.main(hub_args) == 0
+    assert stats.main([*hub_args, "--check"]) == 0
+    assert "skip: hub" in capsys.readouterr().err
+    assert hub.read_bytes() == before

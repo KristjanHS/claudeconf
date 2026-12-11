@@ -170,26 +170,31 @@ demo: the line it guards is broken on purpose, and the check has to fail before 
 ([delivery process](docs/delivery-process.md)). The git hooks in [`hooks/`](hooks/) scan for secrets
 and private paths at commit and push, and CI re-runs `make test` and gitleaks on the server ([Tests](#tests)).
 
-**Where the history is.** The rules, hooks, skills and agents are a sync mirror of a private source repo,
-so their history here is `sync:` commits, not the individual changes and the reviews behind them.
+**Where the history is.** Most files under `.claude/` are mirrored from a private source repo
+([`sync-manifest.txt`](sync-manifest.txt) lists them), so much of their history here is `sync:` commits
+rather than the individual changes and the reviews behind them.
 
 ## Built with it
 
-- [crash-dash](https://github.com/KristjanHS/crash-dash), a daily market-danger gauge, live ([app](https://crash-dash-pearl.vercel.app)). CI gates: CI, gitleaks, Scorecard
-- [transcribe-offline](https://github.com/KristjanHS/transcribe-offline), offline Estonian and English speech-to-text. CI gates: ci, gitleaks, release, Scorecard
-- [my-vector](https://github.com/KristjanHS/my-vector), a wire-pod fork. CI gates: Check, Docker, gitleaks, Scorecard
-- [stt-faster](https://github.com/KristjanHS/stt-faster), offline speech-to-text with speaker labels. CI gates: CI, CodeQL, Meta linters, Security, Security scans, Semgrep
-- [slide-pipeline](https://github.com/KristjanHS/slide-pipeline), Markdown and JSON content to PowerPoint decks. CI gates: Tests, gitleaks
+<!-- agentic-portfolio:start -->
+- [crash-dash](https://github.com/KristjanHS/crash-dash), a daily market-danger gauge, live ([app](https://crash-dash-pearl.vercel.app)). CI gates: CI, gitleaks, Scorecard supply-chain security
+- [transcribe-offline](https://github.com/KristjanHS/transcribe-offline), offline Estonian and English speech-to-text. CI gates: ci, gitleaks, release, Scorecard supply-chain security
+- [my-vector](https://github.com/KristjanHS/my-vector), a wire-pod fork. CI gates: Check, Docker, gitleaks, Scorecard supply-chain security
+- [stt-faster](https://github.com/KristjanHS/stt-faster), offline speech-to-text with speaker labels. CI gates: CodeQL, Meta linters (workflows, YAML, Dockerfiles), CI, Security, Semgrep, Security scans (pip-audit + Trivy)
+- [slide-pipeline](https://github.com/KristjanHS/slide-pipeline), Markdown and JSON content to PowerPoint decks. CI gates: gitleaks, Tests
 
-CI gates are the GitHub workflows that run on a push, pull request or merge queue, listed by
-[`scripts/agentic_stats.py`](scripts/agentic_stats.py); jobs that run only on a schedule or by hand are
-left out. Scorecard is the OpenSSF Scorecard check.
+CI gates: workflows triggered on push / pull_request / merge_group; schedule- or dispatch-only ops jobs excluded; one that runs only on push checks a change after it is pushed and cannot block it.
+<!-- agentic-portfolio:end -->
+
+[`scripts/agentic_stats.py`](scripts/agentic_stats.py) writes this list from each repo's workflow files.
+Scorecard is the OpenSSF Scorecard check.
 
 ## Tests
 
 `make test` runs shellcheck and ruff, the pytest suite, a private-path scan, a drift check of the
-synced files against the source repo, and a staleness check on the measured-cost table. The drift
-check skips when the source repo isn't on disk. CI runs `make test` on pushes to `main` and on pull
+synced files against the source repo, and staleness checks on the measured-cost table and the CI-gate
+lists. The drift and CI-gate checks skip when the source repo isn't on disk, and the CI-gate check
+skips a listed repo that isn't checked out. CI runs `make test` on pushes to `main` and on pull
 requests, and gitleaks on every push and pull request.
 
 MIT licensed. Written by [Kristjan](https://github.com/KristjanHS).

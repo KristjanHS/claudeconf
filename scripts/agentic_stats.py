@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Fold-proof portfolio blocks: each repo's CI gates, by name, read from its HEAD tree.
 
-The blocks name the gates a change has to pass; they carry no test, release or commit counts.
+A gate is a workflow that runs on push, pull request or merge queue. One that runs only on push
+(a tag release, a scan of main) checks a change after it is pushed and cannot block it. The blocks
+carry no test, release or commit counts.
 
-Usage: agentic_stats.py --config PATH [--repo NAME ...] [--hub FILE] [--check].
+Usage: agentic_stats.py --config PATH [--repo NAME ...] [--hub FILE] [--check] [--skip-missing].
 Exit 0 ok/fresh, 1 stale block (--check), 2 input error.
 """
 
@@ -26,11 +28,11 @@ WORKFLOWS = ".github/workflows"
 GATE_TRIGGERS = {"push", "pull_request", "merge_group"}
 CI_DEFINITION = (
     "workflows triggered on push / pull_request / merge_group;"
-    " schedule- or dispatch-only ops jobs excluded"
+    " schedule- or dispatch-only ops jobs excluded;"
+    " one that runs only on push checks a change after it is pushed and cannot block it"
 )
 BOOL_KEYS = {"hub"}
-ALLOWED_KEYS = {"name", "path", "hub", "url"}
-ABSENT = "—"
+ALLOWED_KEYS = {"name", "path", "hub", "url", "about"}
 BLOCK_MARKERS = ("<!-- agentic-stats:start -->", "<!-- agentic-stats:end -->")
 HUB_MARKERS = ("<!-- agentic-portfolio:start -->", "<!-- agentic-portfolio:end -->")
 
@@ -45,6 +47,8 @@ class Repo:
     path: Path
     hub: bool = False
     url: str | None = None
+    about: str | None = None  # the hub line's description
+    present: bool = True  # False: path absent and --skip-missing given
 
 
 @dataclass
@@ -74,7 +78,7 @@ def _check_types(entry: dict, where: Path) -> None:
             raise InputError(f"{where}: {label}: {key} must be {kind}, got {value!r}")
 
 
-def load_config(path: Path) -> list[Repo]:
+def load_config(path: Path, skip_missing: bool = False) -> list[Repo]:
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
@@ -93,11 +97,15 @@ def load_config(path: Path) -> list[Repo]:
         repo_path = Path(entry["path"]).expanduser()
         if not repo_path.is_absolute():
             repo_path = (path.parent / repo_path).resolve()
+        fields = {k: v for k, v in entry.items() if k != "path"}
+        if skip_missing and not repo_path.exists():
+            print(f"skip: {entry['name']} is not on disk", file=sys.stderr)
+            repos.append(Repo(path=repo_path, present=False, **fields))
+            continue
         if _git(repo_path, "rev-parse", "--verify", "-q", "HEAD").returncode != 0:
             raise InputError(
                 f"{entry['name']}: not a git repo with a HEAD: {entry['path']}"
             )
-        fields = {k: v for k, v in entry.items() if k != "path"}
         repos.append(Repo(path=repo_path, **fields))
     return repos
 
@@ -153,12 +161,13 @@ def render_block(gates: list[Gate]) -> str:
 
 
 def render_hub(stats: list[tuple[Repo, list[Gate]]]) -> str:
-    lines = ["| Repo | CI gates |", "|---|---|"]
+    lines = []
     for repo, gates in stats:
         name = f"[{repo.name}]({repo.url})" if repo.url else repo.name
-        lines.append(_row([name, ", ".join(g.name for g in gates) or ABSENT]))
-    lines += ["", f"- **CI gates**: {CI_DEFINITION}"]
-    return "\n".join(lines) + "\n"
+        about = f", {repo.about}" if repo.about else ""
+        names = ", ".join(g.name for g in gates) or "none"
+        lines.append(f"- {name}{about}. CI gates: {names}")
+    return "\n".join(lines) + f"\n\nCI gates: {CI_DEFINITION}.\n"
 
 
 def check_repo_block(repo: Repo, gates: list[Gate]) -> bool:
@@ -186,6 +195,10 @@ def run_hub(hub: Path, repos: list[Repo], check: bool) -> int:
         text = hub.read_bytes().decode("utf-8")
     except (OSError, UnicodeDecodeError) as e:
         raise InputError(f"cannot read hub {hub}: {e}") from e
+    missing = [r.name for r in repos if r.hub and not r.present]
+    if missing:
+        print(f"skip: hub {hub} needs {', '.join(missing)}", file=sys.stderr)
+        return 0
     body = render_hub([(r, ci_gates(r.path)) for r in repos if r.hub])
     try:
         fresh = replace_between(text, *HUB_MARKERS, body)
@@ -214,9 +227,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--check", action="store_true", help="exit 1 if a block is stale; write nothing"
     )
+    ap.add_argument(
+        "--skip-missing",
+        action="store_true",
+        help="skip repos whose path is absent (and the hub, if it needs one)",
+    )
     args = ap.parse_args(argv)
     try:
-        repos = load_config(args.config)
+        repos = load_config(args.config, args.skip_missing)
         unknown = set(args.repo) - {r.name for r in repos}
         if unknown:
             raise InputError(f"--repo not in config: {sorted(unknown)}")
@@ -226,7 +244,7 @@ def main(argv: list[str] | None = None) -> int:
             return run_hub(args.hub, repos, args.check)
         stale = False
         for repo in repos:
-            if args.repo and repo.name not in args.repo:
+            if (args.repo and repo.name not in args.repo) or not repo.present:
                 continue
             gates = ci_gates(repo.path)
             if args.check:

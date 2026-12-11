@@ -21,9 +21,21 @@ FIX = re.compile(r"^fix(\([^)]*\))?!?:", re.I)
 REVIEW = re.compile(r"\breview\b", re.I)
 REVIEW_LINE = re.compile(r"\breview", re.I)
 SEVERITY = re.compile(
-    r"\b(?:(?i:critical)(?![- ]path|\s+review)|(?i:important)|Crit|Imp)\b"
+    r"\b(?:(?P<crit>(?i:criticals?)\b(?![- ]path|\s+review)|Crit\b)"
+    r"|(?P<imp>(?i:importants?)\b|Imp\b))"
 )
-NEGATED = re.compile(r"(?:\bno|\b0|\bzero|\bnor|\bwithout)[\s-]+$", re.I)
+# A lowercase word after a lowercase severity makes it an adjective ("critical points").
+ADJECTIVE = re.compile(r"\s+(?!(?:findings?|issues?|fixed|or|nor|and)\b)[a-z]")
+# Finding ids count as findings in a list or tally: "- C1: ...", "(review C1, I2–I4)", "0 Critical, I1/I2".
+FINDING_IDS = re.compile(
+    r"(?:^[ \t]*(?:[-*·•][ \t]*)?|\breview[ \t]+|(?i:critical|important)s?\b[ \t]*[,;:][ \t]*)"
+    r"(?P<ids>[CI]\d+\b(?:[ \t]*[/+,–-][ \t]*[CI]?\d+\b)*)",
+    re.M,
+)
+NEGATED = re.compile(
+    r"\b(?:no|0|zero|nor|neither|without|not|none|nothing)(?:\s+|-)$", re.I
+)
+NEGATED_AFTER = re.compile(r"\s*(?:[:=(—–-]\s*)?(?:none|nil|zero|0(?![.\d]))\b", re.I)
 CHAINED = re.compile(r"\s*/\s*|\s+(?:or|nor)\s+", re.I)
 MIN_REVIEWS = 10
 
@@ -62,23 +74,52 @@ def rows(rev: str = "HEAD") -> dict[str, str]:
     }
 
 
+def review_text(text: str) -> str:
+    """The whole message when its subject names a review; else each paragraph naming one + the next."""
+    paras = re.split(r"\n[ \t]*\n", text.strip())
+    if REVIEW_LINE.search(paras[0].split("\n", 1)[0]):
+        return text
+    keep = {j for i, p in enumerate(paras) if REVIEW_LINE.search(p) for j in (i, i + 1)}
+    return "\n\n".join(paras[j] for j in sorted(keep) if j < len(paras))
+
+
 def verdict(text: str) -> str | None:
-    """critical / important / clean from a message's review lines (+ each one's wrapped next line)."""
-    ls = text.splitlines()
-    keep = {j for i, ln in enumerate(ls) if REVIEW_LINE.search(ln) for j in (i, i + 1)}
-    lines = "\n".join(ls[j] for j in sorted(keep) if j < len(ls))
-    found, seen, prev = set(), False, None
-    for m in SEVERITY.finditer(lines):
-        neg = bool(NEGATED.search(lines[max(0, m.start() - 12) : m.start()]))
-        if prev and prev[1] and CHAINED.fullmatch(lines[prev[0] : m.start()]):
-            neg = True
-        seen = True
-        if not neg:
-            found.add("critical" if m[0].lower().startswith("crit") else "important")
-        prev = (m.end(), neg)
-    if not seen:
-        return None
-    return "critical" if "critical" in found else "important" if found else "clean"
+    """critical / important / clean from a message's review tally; None when it tallies neither.
+
+    The worst finding wins. `clean` needs both severities seen and every mention negated
+    ("no Critical or Important", "Critical 0, Important 0"); a review that rules out only one
+    severity is not counted.
+    """
+    text = review_text(text)
+    ms = [
+        m
+        for m in SEVERITY.finditer(text)
+        if not (m[0].islower() and ADJECTIVE.match(text, m.end()))
+    ]
+    neg = [
+        bool(NEGATED.search(text[max(0, m.start() - 12) : m.start()]))
+        or bool(NEGATED_AFTER.match(text, m.end()))
+        for m in ms
+    ]
+    for k in range(1, len(ms)):  # "no Critical or Important"
+        if neg[k - 1] and CHAINED.fullmatch(text[ms[k - 1].end() : ms[k].start()]):
+            neg[k] = True
+    for k in range(len(ms) - 2, -1, -1):  # "Critical/Important: none"
+        if neg[k + 1] and CHAINED.fullmatch(text[ms[k].end() : ms[k + 1].start()]):
+            neg[k] = True
+    seen: dict[str, set[bool]] = {"critical": set(), "important": set()}
+    for m, n in zip(ms, neg, strict=True):
+        seen["critical" if m["crit"] else "important"].add(n)
+    for m in FINDING_IDS.finditer(text):
+        for kind in re.findall(r"[CI]", m["ids"]):
+            seen["critical" if kind == "C" else "important"].add(False)
+    if False in seen["critical"]:
+        return "critical"
+    if False in seen["important"]:
+        return "important"
+    if seen["critical"] and seen["important"]:
+        return "clean"
+    return None
 
 
 def review_rows(repo: str, until: str | None = None) -> dict[str, str]:

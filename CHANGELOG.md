@@ -6,6 +6,11 @@ Notable changes to claudeconf, newest release first.
 
 - `scripts/agentic_stats.py` lists each repo's CI gates by name. The test, release and ADR counts are
   gone, and so are the config keys that fed them.
+- `agentic_stats.py --hub README.md` (`make hub`) writes the README's "Built with it" list, and
+  `make test` checks it and each repo's block when the portfolio config and repos are on disk.
+- The review-findings table in `docs/measurements/` reads a tally when the review is named only in the
+  subject, counts plurals and finding ids, and reads negation after the severity word. A review that
+  rules out only one severity is no longer counted as clean.
 - The README opens on the review loop, and Quick start installs the `code-reviewer` agent.
 
 ## v0.1.0
