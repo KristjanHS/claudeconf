@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Fold-proof portfolio stats: per-repo markdown blocks computed from each repo's HEAD tree.
+"""Fold-proof portfolio blocks: each repo's CI gates, by name, read from its HEAD tree.
+
+The blocks name the gates a change has to pass; they carry no test, release or commit counts.
 
 Usage: agentic_stats.py --config PATH [--repo NAME ...] [--hub FILE] [--check].
 Exit 0 ok/fresh, 1 stale block (--check), 2 input error.
@@ -8,11 +10,10 @@ Exit 0 ok/fresh, 1 stale block (--check), 2 input error.
 from __future__ import annotations
 
 import argparse
-import fnmatch
 import subprocess
 import sys
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -21,38 +22,17 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from marker_block import MarkerError, has_markers, replace_between  # noqa: E402
 
-# lang -> (pathspec globs, git grep -E regex)
-LANGS: dict[str, tuple[list[str], str]] = {
-    "ts": (["*.test.ts", "*.test.tsx", "*.spec.ts", "*.test.js"], r"^\s*(it|test)\("),
-    "py": (["test_*.py", "*/test_*.py", "*_test.py"], r"^\s*(async\s+)?def test_"),
-    "go": (["*_test.go"], r"^func Test\w*\("),
-}
-DEFAULT_EXCLUDE = [".claude"]
+WORKFLOWS = ".github/workflows"
 GATE_TRIGGERS = {"push", "pull_request", "merge_group"}
 CI_DEFINITION = (
     "workflows triggered on push / pull_request / merge_group;"
     " schedule- or dispatch-only ops jobs excluded"
 )
-NOT_TRACKED = "not tracked"
-LIST_KEYS = {"langs", "exclude", "release_pattern", "release_exclude"}
 BOOL_KEYS = {"hub"}
-ALLOWED_KEYS = {
-    "name",
-    "path",
-    "langs",
-    "exclude",
-    "release_pattern",
-    "release_exclude",
-    "adr_glob",
-    "upstream_ref",
-    "upstream_name",
-    "hub",
-    "url",
-}
+ALLOWED_KEYS = {"name", "path", "hub", "url"}
 ABSENT = "—"
 BLOCK_MARKERS = ("<!-- agentic-stats:start -->", "<!-- agentic-stats:end -->")
 HUB_MARKERS = ("<!-- agentic-portfolio:start -->", "<!-- agentic-portfolio:end -->")
-HUB_COLS = ["Tests", "CI gates", "ADRs", "Releases"]
 
 
 class InputError(Exception):
@@ -63,22 +43,15 @@ class InputError(Exception):
 class Repo:
     name: str
     path: Path
-    langs: list[str] = field(default_factory=list)
-    exclude: list[str] = field(default_factory=list)
-    release_pattern: list[str] = field(default_factory=list)
-    release_exclude: list[str] = field(default_factory=list)
-    adr_glob: str | None = None
-    upstream_ref: str | None = None
-    upstream_name: str | None = None
     hub: bool = False
     url: str | None = None
 
 
 @dataclass
-class Row:
-    metric: str
-    value: str
-    definition: str
+class Gate:
+    name: str  # the workflow's `name:`, else its file name
+    file: str  # path from the repo root
+    triggers: list[str]  # the gate triggers it has, sorted
 
 
 def _git(repo: Path, *args: str, text: bool = True) -> subprocess.CompletedProcess:
@@ -93,12 +66,7 @@ def _git(repo: Path, *args: str, text: bool = True) -> subprocess.CompletedProce
 def _check_types(entry: dict, where: Path) -> None:
     label = entry.get("name", "?")
     for key, value in entry.items():
-        if key in LIST_KEYS:
-            ok, kind = (
-                isinstance(value, list) and all(isinstance(v, str) for v in value),
-                "a list of strings",
-            )
-        elif key in BOOL_KEYS:
+        if key in BOOL_KEYS:
             ok, kind = isinstance(value, bool), "true/false"
         else:
             ok, kind = isinstance(value, str), "a string"
@@ -129,49 +97,9 @@ def load_config(path: Path) -> list[Repo]:
             raise InputError(
                 f"{entry['name']}: not a git repo with a HEAD: {entry['path']}"
             )
-        langs = entry.get("langs", [])
-        bad = [lang for lang in langs if lang not in LANGS]
-        if bad:
-            raise InputError(
-                f"{entry['name']}: unknown lang(s) {bad}; known: {sorted(LANGS)}"
-            )
-        if entry.get("upstream_ref") and not langs:
-            raise InputError(
-                f"{entry['name']}: upstream_ref needs langs (the delta is a test count)"
-            )
         fields = {k: v for k, v in entry.items() if k != "path"}
         repos.append(Repo(path=repo_path, **fields))
     return repos
-
-
-def count_tests(
-    repo: Path, langs: list[str], exclude: list[str], rev: str = "HEAD"
-) -> int:
-    total = 0
-    excludes = [f":(exclude){p}" for p in DEFAULT_EXCLUDE + exclude]
-    for lang in langs:
-        globs, regex = LANGS[lang]
-        res = _git(repo, "grep", "-c", "-E", regex, rev, "--", *globs, *excludes)
-        if res.returncode > 1:
-            raise InputError(f"git grep failed in {repo}: {res.stderr.strip()}")
-        for line in res.stdout.splitlines():
-            total += int(line.rsplit(":", 1)[1])
-    return total
-
-
-def _excl(exclude: list[str]) -> str:
-    return ", ".join(f"`{p}`" for p in DEFAULT_EXCLUDE + exclude)
-
-
-def tests_definition(langs: list[str], exclude: list[str]) -> str:
-    parts = [
-        f"`{LANGS[lang][1]}` in {', '.join(f'`{g}`' for g in LANGS[lang][0])}"
-        for lang in langs
-    ]
-    return (
-        f"static count: lines matching {'; '.join(parts)} at HEAD,"
-        f" excl. {_excl(exclude)}; `.each`/parametrized cases count once"
-    )
 
 
 def _workflow_triggers(doc: object) -> set[str]:
@@ -188,76 +116,24 @@ def _workflow_triggers(doc: object) -> set[str]:
     return set()
 
 
-def count_ci_gates(repo: Path) -> int:
-    res = _git(repo, "ls-tree", "-r", "--name-only", "HEAD", "--", ".github/workflows")
-    gates = 0
-    for name in res.stdout.splitlines():
-        if not name.endswith((".yml", ".yaml")):
+def ci_gates(repo: Path) -> list[Gate]:
+    res = _git(repo, "ls-tree", "-r", "--name-only", "HEAD", "--", WORKFLOWS)
+    gates = []
+    for file in res.stdout.splitlines():
+        if not file.endswith((".yml", ".yaml")):
             continue
-        body = _git(repo, "show", f"HEAD:{name}").stdout
+        body = _git(repo, "show", f"HEAD:{file}").stdout
         try:
-            triggers = _workflow_triggers(yaml.safe_load(body))
+            doc = yaml.safe_load(body)
+            triggers = _workflow_triggers(doc) & GATE_TRIGGERS
         except (yaml.YAMLError, ValueError) as e:
-            raise InputError(f"{repo}: malformed workflow {name}: {e}") from e
-        if triggers & GATE_TRIGGERS:
-            gates += 1
+            raise InputError(f"{repo}: malformed workflow {file}: {e}") from e
+        if triggers:
+            name = doc.get("name")
+            if not isinstance(name, str) or not name.strip():
+                name = Path(file).name
+            gates.append(Gate(name.strip(), file, sorted(triggers)))
     return gates
-
-
-def count_releases(repo: Path, pattern: list[str], exclude: list[str]) -> int:
-    tags = _git(repo, "tag", "-l", *pattern).stdout.splitlines()
-    return sum(1 for t in tags if not any(fnmatch.fnmatchcase(t, x) for x in exclude))
-
-
-def releases_definition(pattern: list[str], exclude: list[str]) -> str:
-    text = "git tags matching " + ", ".join(f"`{p}`" for p in pattern)
-    if exclude:
-        text += " excluding " + ", ".join(f"`{x}`" for x in exclude)
-    return text
-
-
-def count_adrs(repo: Path, adr_glob: str) -> int:
-    names = _git(repo, "ls-tree", "-r", "--name-only", "HEAD").stdout.splitlines()
-    return sum(1 for n in names if fnmatch.fnmatchcase(n, adr_glob))
-
-
-def _upstream_delta(repo: Repo, count) -> str:
-    """`count(rev)` at HEAD, or `+N over <upstream>` when the repo sets upstream_ref."""
-    if not repo.upstream_ref:
-        return str(count("HEAD"))
-    ref = repo.upstream_ref
-    if _git(repo.path, "rev-parse", "--verify", "-q", f"{ref}^{{commit}}").returncode:
-        raise InputError(f"{repo.name}: upstream_ref {ref!r} does not resolve")
-    return f"{count('HEAD') - count(ref):+d} over {repo.upstream_name or ref}"
-
-
-def collect(repo: Repo) -> list[Row]:
-    baseline = repo.upstream_name or repo.upstream_ref
-    delta_note = f" (delta vs {baseline})" if repo.upstream_ref else ""
-    if repo.langs:
-        tests = _upstream_delta(
-            repo, lambda rev: count_tests(repo.path, repo.langs, repo.exclude, rev)
-        )
-        tests_def = tests_definition(repo.langs, repo.exclude) + delta_note
-    else:
-        tests, tests_def = ABSENT, NOT_TRACKED
-    if repo.release_pattern:
-        releases = str(
-            count_releases(repo.path, repo.release_pattern, repo.release_exclude)
-        )
-        releases_def = releases_definition(repo.release_pattern, repo.release_exclude)
-    else:
-        releases, releases_def = ABSENT, NOT_TRACKED
-    return [
-        Row("Tests", tests, tests_def),
-        Row("CI gates", str(count_ci_gates(repo.path)), CI_DEFINITION),
-        Row("Releases", releases, releases_def),
-        Row(
-            "ADRs",
-            str(count_adrs(repo.path, repo.adr_glob)) if repo.adr_glob else ABSENT,
-            f"files matching `{repo.adr_glob}`" if repo.adr_glob else NOT_TRACKED,
-        ),
-    ]
 
 
 def _row(cells: list[str]) -> str:
@@ -265,35 +141,27 @@ def _row(cells: list[str]) -> str:
     return "| " + " | ".join(c.replace("|", r"\|") for c in cells) + " |"
 
 
-def render_block(rows: list[Row]) -> str:
-    lines = ["| Metric | Value | Definition |", "|---|---|---|"]
-    lines += [_row([r.metric, r.value, r.definition]) for r in rows]
-    return "\n".join(lines) + "\n"
-
-
-def render_hub(stats: list[tuple[Repo, list[Row]]]) -> str:
-    lines = [
-        "| Repo | " + " | ".join(HUB_COLS) + " |",
-        "|---" * (len(HUB_COLS) + 1) + "|",
+def render_block(gates: list[Gate]) -> str:
+    if not gates:
+        return f"No CI gates ({CI_DEFINITION}).\n"
+    lines = ["| CI gate | Workflow | Runs on |", "|---|---|---|"]
+    lines += [
+        _row([g.name, f"[`{Path(g.file).name}`]({g.file})", ", ".join(g.triggers)])
+        for g in gates
     ]
-    defs: dict[str, dict[str, list[str]]] = {col: {} for col in HUB_COLS}
-    for repo, rows in stats:
-        by_metric = {r.metric: r for r in rows}
+    return "\n".join(lines) + f"\n\nCI gates: {CI_DEFINITION}.\n"
+
+
+def render_hub(stats: list[tuple[Repo, list[Gate]]]) -> str:
+    lines = ["| Repo | CI gates |", "|---|---|"]
+    for repo, gates in stats:
         name = f"[{repo.name}]({repo.url})" if repo.url else repo.name
-        lines.append(_row([name] + [by_metric[c].value for c in HUB_COLS]))
-        for col in HUB_COLS:
-            defs[col].setdefault(by_metric[col].definition, []).append(repo.name)
-    lines.append("")
-    for col in HUB_COLS:
-        if len(defs[col]) == 1:
-            lines.append(f"- **{col}**: {next(iter(defs[col]))}")
-        else:
-            lines.append(f"- **{col}**:")
-            lines += [f"  - {', '.join(n)}: {d}" for d, n in defs[col].items()]
+        lines.append(_row([name, ", ".join(g.name for g in gates) or ABSENT]))
+    lines += ["", f"- **CI gates**: {CI_DEFINITION}"]
     return "\n".join(lines) + "\n"
 
 
-def check_repo_block(repo: Repo, rows: list[Row]) -> bool:
+def check_repo_block(repo: Repo, gates: list[Gate]) -> bool:
     """True when the repo README's block is fresh (or the README has no markers)."""
     readme = repo.path / "README.md"
     try:
@@ -304,7 +172,7 @@ def check_repo_block(repo: Repo, rows: list[Row]) -> bool:
         print(f"skip: {repo.name} has no agentic-stats markers", file=sys.stderr)
         return True
     try:
-        fresh = replace_between(text, *BLOCK_MARKERS, render_block(rows))
+        fresh = replace_between(text, *BLOCK_MARKERS, render_block(gates))
     except MarkerError as e:
         raise InputError(f"{readme}: {e}") from e
     if fresh != text:
@@ -318,7 +186,7 @@ def run_hub(hub: Path, repos: list[Repo], check: bool) -> int:
         text = hub.read_bytes().decode("utf-8")
     except (OSError, UnicodeDecodeError) as e:
         raise InputError(f"cannot read hub {hub}: {e}") from e
-    body = render_hub([(r, collect(r)) for r in repos if r.hub])
+    body = render_hub([(r, ci_gates(r.path)) for r in repos if r.hub])
     try:
         fresh = replace_between(text, *HUB_MARKERS, body)
     except MarkerError as e:
@@ -337,7 +205,7 @@ def run_hub(hub: Path, repos: list[Repo], check: bool) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Fold-proof portfolio stats per repo.")
+    ap = argparse.ArgumentParser(description="Each repo's CI gates, by name.")
     ap.add_argument("--config", required=True, type=Path)
     ap.add_argument(
         "--repo", action="append", default=[], help="only this repo name (repeatable)"
@@ -360,11 +228,11 @@ def main(argv: list[str] | None = None) -> int:
         for repo in repos:
             if args.repo and repo.name not in args.repo:
                 continue
-            rows = collect(repo)
+            gates = ci_gates(repo.path)
             if args.check:
-                stale |= not check_repo_block(repo, rows)
+                stale |= not check_repo_block(repo, gates)
             else:
-                print(f"### {repo.name}\n\n{render_block(rows)}")
+                print(f"### {repo.name}\n\n{render_block(gates)}")
     except (InputError, OSError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

@@ -4,5 +4,4 @@
 [[repo]]
 name = "this-repo"
 path = ".."
-langs = ["py"]
 hub = true

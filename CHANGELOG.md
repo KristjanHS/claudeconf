@@ -2,6 +2,12 @@
 
 Notable changes to claudeconf, newest release first.
 
+## Unreleased
+
+- `scripts/agentic_stats.py` lists each repo's CI gates by name. The test, release and ADR counts are
+  gone, and so are the config keys that fed them.
+- The README opens on the review loop, and Quick start installs the `code-reviewer` agent.
+
 ## v0.1.0
 
 First tagged release. Everything below is in it.

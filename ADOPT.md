@@ -51,7 +51,7 @@ Smoke test: pipe a sample payload into a hook, as in the
 
 ## 4. Statusline
 
-Install it as in the README's [quick start](README.md#quick-start). `WINDOW` sits below the model's real
+Install it as in the README's [statusline section](README.md#statusline-and-token-budget). `WINDOW` sits below the model's real
 limit so the bar warns before native autocompact. The other four are fixed token counts that don't move
 with it, so edit them together:
 

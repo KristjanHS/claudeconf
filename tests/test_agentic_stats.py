@@ -51,69 +51,83 @@ def write_config(tmp_path: Path, body: str) -> Path:
     return cfg
 
 
-MIXED = {
-    "src/a.test.ts": 'it("a", () => {})\n  test("b", () => {})\nconst it2 = 1\n',
-    "tests/test_x.py": "def test_one():\n    pass\n\nasync def test_two():\n    pass\n",
-    "pkg/x_test.go": "func TestA(t *testing.T) {}\nfunc helper() {}\n",
-    "vendor/test_v.py": "def test_vendored():\n    pass\n",
-    ".claude/skills/s/test_s.py": "def test_skill():\n    pass\n",
-    "lib/notatest.py": "def test_lookalike():\n    pass\n",
+WF = ".github/workflows/"
+WORKFLOWS = {
+    WF + "push.yml": "name: Tests\non:\n  push:\n    branches: [main]\njobs: {}\n",
+    WF
+    + "pr.yml": "on:\n  pull_request:\n  schedule:\n    - cron: '0 0 * * *'\njobs: {}\n",
+    WF
+    + "cron.yml": "name: Nightly\non:\n  schedule:\n    - cron: '0 0 * * *'\njobs: {}\n",
+    WF + "manual.yml": "name: Manual\non: workflow_dispatch\njobs: {}\n",
+    WF + "list.yml": "name: Lint\non: [push, pull_request]\njobs: {}\n",
+    WF + "str.yaml": "name: '  '\non: push\njobs: {}\n",
+    WF + "quoted.yml": 'name: Queue\n"on":\n  merge_group:\njobs: {}\n',
+    WF + "README.md": "name: Docs\non: push\n",
 }
 
 
-def test_count_tests_per_lang(tmp_path):
-    repo = make_repo(tmp_path, MIXED)
-    assert stats.count_tests(repo, ["ts"], []) == 2
-    assert stats.count_tests(repo, ["go"], []) == 1
-    # vendor counted until excluded; .claude always excluded; lib/notatest.py never matches a test glob
-    assert stats.count_tests(repo, ["py"], []) == 3
-    assert stats.count_tests(repo, ["py"], ["vendor"]) == 2
+def test_ci_gates_names_files_and_triggers(tmp_path):
+    repo = make_repo(tmp_path, WORKFLOWS)
+    gates = [(g.name, g.file, g.triggers) for g in stats.ci_gates(repo)]
+    # cron + manual have no gate trigger; non-yaml ignored; a missing or blank
+    # `name:` falls back to the file name; only gate triggers are listed.
+    assert gates == [
+        ("Lint", WF + "list.yml", ["pull_request", "push"]),
+        ("pr.yml", WF + "pr.yml", ["pull_request"]),
+        ("Tests", WF + "push.yml", ["push"]),
+        ("Queue", WF + "quoted.yml", ["merge_group"]),
+        ("str.yaml", WF + "str.yaml", ["push"]),
+    ]
 
 
-def test_count_tests_head_only(tmp_path):
-    repo = make_repo(tmp_path, MIXED)
-    (repo / "tests" / "test_new.py").write_text("def test_uncommitted():\n    pass\n")
-    with (repo / "tests" / "test_x.py").open("a") as f:
-        f.write("\ndef test_unstaged_edit():\n    pass\n")
-    assert stats.count_tests(repo, ["py"], ["vendor"]) == 2
+def test_ci_gates_none(tmp_path, capsys):
+    repo = make_repo(tmp_path, {"a.txt": "x\n"})
+    assert stats.ci_gates(repo) == []
+    cfg = write_config(tmp_path, f'[[repo]]\nname = "a"\npath = "{repo.name}"\n')
+    assert stats.main(["--config", str(cfg)]) == 0
+    assert "No CI gates (workflows triggered on push" in capsys.readouterr().out
 
 
-def test_main_prints_tests_row(tmp_path, capsys):
-    repo = make_repo(tmp_path, MIXED)
-    cfg = write_config(
-        tmp_path,
-        f'[[repo]]\nname = "demo"\npath = "{repo.name}"\nlangs = ["py", "go"]\n'
-        'exclude = ["vendor"]\n',
-    )
+def test_block_names_gates_and_carries_no_counts(tmp_path, capsys):
+    repo = make_repo(tmp_path, WORKFLOWS)
+    cfg = write_config(tmp_path, f'[[repo]]\nname = "demo"\npath = "{repo.name}"\n')
     assert stats.main(["--config", str(cfg)]) == 0
     out = capsys.readouterr().out
     assert "### demo" in out
-    assert "| Tests | 3 |" in out
-    assert "excl. `.claude`, `vendor`; `.each`/parametrized cases count once |" in out
+    rows = [ln for ln in out.splitlines() if ln.startswith("|")]
+    assert rows[0] == "| CI gate | Workflow | Runs on |"
+    assert (
+        rows[2]
+        == "| Lint | [`list.yml`](.github/workflows/list.yml) | pull_request, push |"
+    )
+    assert len(rows) == 2 + 5
+    # Names only: no cell anywhere in the block is a bare number.
+    cells = [c.strip() for ln in rows for c in ln.strip("|").split("|")]
+    assert not [c for c in cells if re.fullmatch(r"[+-]?\d+", c)]
+    assert "CI gates: workflows triggered on push" in out
 
 
 @pytest.mark.parametrize(
     "body, needle",
     [
-        ('[[repo]]\nname = "a"\npath = "missing"\nlangs = []\n', "not a git repo"),
-        ('[[repo]]\nname = "a"\npath = "r"\nlangs = ["rust"]\n', "unknown lang"),
+        ('[[repo]]\nname = "a"\npath = "missing"\n', "not a git repo"),
         ('[[repo]]\nname = "a"\npath = "r"\ntypo = 1\n', "unknown key"),
-        ('[[repo]]\nname = "a"\npath = "r"\nprod_since = "2026-06"\n', "prod_since"),
+        # the old count keys are gone, not silently ignored
+        (
+            '[[repo]]\nname = "a"\npath = "r"\nlangs = ["py"]\n',
+            "unknown key(s) ['langs']",
+        ),
+        (
+            '[[repo]]\nname = "a"\npath = "r"\nrelease_pattern = ["v*"]\n',
+            "unknown key(s) ['release_pattern']",
+        ),
         ('title = "x"\n', "no [[repo]]"),
-        (
-            '[[repo]]\nname = "a"\npath = "r"\nrelease_pattern = "v*"\n',
-            "a: release_pattern",
-        ),
         ('[[repo]]\nname = "a"\npath = "r"\nhub = "false"\n', "a: hub must be"),
-        ('[[repo]]\nname = "a"\npath = "r"\nadr_glob = ["d/*"]\n', "a: adr_glob must"),
-        (
-            '[[repo]]\nname = "a"\npath = "r"\nupstream_ref = "HEAD"\n',
-            "a: upstream_ref needs langs",
-        ),
+        ('[[repo]]\nname = "a"\npath = "r"\nurl = 1\n', "a: url must be"),
     ],
 )
 def test_bad_config_exits_2(tmp_path, capsys, body, needle):
-    make_repo(tmp_path, MIXED)
+    make_repo(tmp_path, {"a.txt": "x\n"})
     cfg = write_config(tmp_path, body)
     assert stats.main(["--config", str(cfg)]) == 2
     assert needle in capsys.readouterr().err
@@ -126,30 +140,7 @@ def test_example_config_runs(capsys):
         )
         == 0
     )
-    assert "| Tests |" in capsys.readouterr().out
-
-
-WORKFLOWS = {
-    ".github/workflows/push.yml": "on:\n  push:\n    branches: [main]\njobs: {}\n",
-    ".github/workflows/pr.yml": "on:\n  pull_request:\njobs: {}\n",
-    ".github/workflows/cron.yml": "on:\n  schedule:\n    - cron: '0 0 * * *'\njobs: {}\n",
-    ".github/workflows/manual.yml": "on: workflow_dispatch\njobs: {}\n",
-    ".github/workflows/list.yml": "on: [push]\njobs: {}\n",
-    ".github/workflows/str.yaml": "on: push\njobs: {}\n",
-    ".github/workflows/quoted.yml": '"on":\n  merge_group:\njobs: {}\n',
-    ".github/workflows/README.md": "on: push\n",
-}
-
-
-def test_count_ci_gates(tmp_path):
-    repo = make_repo(tmp_path, WORKFLOWS)
-    # push, pr, list, str, quoted = 5; cron + manual excluded; non-yaml ignored
-    assert stats.count_ci_gates(repo) == 5
-
-
-def test_count_ci_gates_none(tmp_path):
-    repo = make_repo(tmp_path, {"a.txt": "x\n"})
-    assert stats.count_ci_gates(repo) == 0
+    assert "| Tests | [`tests.yml`]" in capsys.readouterr().out
 
 
 def test_malformed_workflow_exits_2(tmp_path, capsys):
@@ -159,94 +150,10 @@ def test_malformed_workflow_exits_2(tmp_path, capsys):
     assert "bad.yml" in capsys.readouterr().err
 
 
-def test_count_releases(tmp_path):
-    repo = make_repo(tmp_path, {"a.txt": "x\n"})
-    for tag in ["v1.0", "v1.1", "v2.0-rc1", "chipper/v1", "last-cursor"]:
-        git(repo, "tag", tag)
-    assert stats.count_releases(repo, ["v*"], []) == 3
-    assert stats.count_releases(repo, ["v*"], ["*-rc*"]) == 2
-    assert stats.count_releases(repo, ["v*", "chipper/*"], ["chipper/*"]) == 3
-
-
-def test_releases_unset_is_absent(tmp_path, capsys):
-    repo = make_repo(tmp_path, {"a.txt": "x\n"})
-    git(repo, "tag", "v1.0")
-    cfg = write_config(tmp_path, f'[[repo]]\nname = "a"\npath = "{repo.name}"\n')
-    assert stats.main(["--config", str(cfg)]) == 0
-    assert "| Releases | — | not tracked |" in capsys.readouterr().out
-
-
-def test_adrs_row_and_no_volume_or_date_rows(tmp_path, capsys):
-    repo = make_repo(
-        tmp_path,
-        {"docs/adr/0001-x.md": "x\n", "docs/adr/0002-y.md": "y\n", "docs/n.md": "n\n"},
-    )
-    cfg = write_config(
-        tmp_path,
-        f'[[repo]]\nname = "a"\npath = "{repo.name}"\nadr_glob = "docs/adr/*.md"\n'
-        f'[[repo]]\nname = "b"\npath = "{repo.name}"\n',
-    )
-    assert stats.main(["--config", str(cfg)]) == 0
-    out = capsys.readouterr().out
-    block_a, block_b = out.split("### b")
-    assert "| ADRs | 2 |" in block_a
-    assert "| ADRs | — |" in block_b
-    # Quality metrics only: no line counts, commit counts or dates.
-    metrics = [ln.split(" | ")[0] for ln in block_a.splitlines() if ln[:1] == "|"]
-    assert metrics[2:] == ["| Tests", "| CI gates", "| Releases", "| ADRs"]
-
-
-def _upstream_repo(tmp_path: Path) -> Path:
-    repo = make_repo(
-        tmp_path, {"tests/test_up.py": "def test_u():\n    pass\n", "up.py": "u = 1\n"}
-    )
-    git(repo, "branch", "upstream-main")
-    commit(
-        repo,
-        {
-            "tests/test_mine.py": "def test_a():\n    pass\n\ndef test_b():\n    pass\n",
-            "mine.py": "m = 1\nn = 2\n",
-        },
-    )
-    return repo
-
-
-def test_upstream_delta(tmp_path, capsys):
-    repo = _upstream_repo(tmp_path)
-    cfg = write_config(
-        tmp_path,
-        f'[[repo]]\nname = "a"\npath = "{repo.name}"\nlangs = ["py"]\n'
-        'upstream_ref = "upstream-main"\nupstream_name = "wire-pod"\n',
-    )
-    assert stats.main(["--config", str(cfg)]) == 0
-    out = capsys.readouterr().out
-    # HEAD 3 tests vs 1 upstream
-    assert "| Tests | +2 over wire-pod |" in out
-    assert "(delta vs wire-pod) |" in out
-
-
-def test_upstream_delta_negative_not_clamped(tmp_path, capsys):
-    repo = _upstream_repo(tmp_path)
-    git(repo, "rm", "-q", "tests/test_mine.py", "tests/test_up.py")
-    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "drop")
-    cfg = write_config(
-        tmp_path,
-        f'[[repo]]\nname = "a"\npath = "{repo.name}"\nlangs = ["py"]\n'
-        'upstream_ref = "upstream-main"\n',
-    )
-    assert stats.main(["--config", str(cfg)]) == 0
-    assert "| Tests | -1 over upstream-main |" in capsys.readouterr().out
-
-
-def test_unresolvable_upstream_exits_2(tmp_path, capsys):
-    repo = make_repo(tmp_path, {"a.txt": "x\n"})
-    cfg = write_config(
-        tmp_path,
-        f'[[repo]]\nname = "a"\npath = "{repo.name}"\nlangs = ["py"]\n'
-        'upstream_ref = "nope/main"\n',
-    )
-    assert stats.main(["--config", str(cfg)]) == 2
-    assert "does not resolve" in capsys.readouterr().err
+def test_ci_gates_head_only(tmp_path):
+    repo = make_repo(tmp_path, WORKFLOWS)
+    (repo / WF / "new.yml").write_text("name: Uncommitted\non: push\njobs: {}\n")
+    assert "Uncommitted" not in [g.name for g in stats.ci_gates(repo)]
 
 
 # replace_between/has_markers unit tests live in test_marker_block.py; the
@@ -255,11 +162,9 @@ START, END = stats.BLOCK_MARKERS
 
 
 def _check_setup(tmp_path: Path) -> tuple[Path, Path, str]:
-    repo = make_repo(tmp_path, {"tests/test_a.py": "def test_a():\n    pass\n"})
-    cfg = write_config(
-        tmp_path, f'[[repo]]\nname = "a"\npath = "{repo.name}"\nlangs = ["py"]\n'
-    )
-    block = stats.render_block(stats.collect(stats.load_config(cfg)[0]))
+    repo = make_repo(tmp_path, WORKFLOWS)
+    cfg = write_config(tmp_path, f'[[repo]]\nname = "a"\npath = "{repo.name}"\n')
+    block = stats.render_block(stats.ci_gates(stats.load_config(cfg)[0].path))
     return repo, cfg, block
 
 
@@ -270,7 +175,7 @@ def test_check_fresh_stale_and_skip(tmp_path, capsys):
     readme = repo / "README.md"
     readme.write_text(f"# a\n{START}\n{block}{END}\n")
     assert stats.main(["--config", str(cfg), "--check"]) == 0
-    readme.write_text(readme.read_text().replace("| Tests | 1 |", "| Tests | 9 |"))
+    readme.write_text(readme.read_text().replace("| Lint |", "| Lint2 |"))
     assert stats.main(["--config", str(cfg), "--check"]) == 1
     assert "stale:" in capsys.readouterr().err
 
@@ -284,8 +189,8 @@ def test_check_bad_markers_exits_2(tmp_path, capsys, tail):
 
 
 def test_block_escapes_pipes_in_cells():
-    rows = [stats.Row("Tests", "1", stats.tests_definition(["ts"], []))]
-    table = stats.render_block(rows).splitlines()
+    gates = [stats.Gate("a | b", WF + "x.yml", ["push"])]
+    table = stats.render_block(gates).splitlines()[:3]
     assert all(len(re.findall(r"(?<!\\)\|", line)) == 4 for line in table)
 
 
@@ -293,14 +198,14 @@ HUB_START, HUB_END = stats.HUB_MARKERS
 
 
 def _hub_setup(tmp_path: Path) -> tuple[Path, Path]:
-    pub = make_repo(tmp_path, {"tests/test_a.py": "def test_a():\n    pass\n"}, "pub")
+    pub = make_repo(tmp_path, WORKFLOWS, "pub")
     priv = make_repo(tmp_path, {"a.txt": "x\n"}, "priv")
     cfg = write_config(
         tmp_path,
-        f'[[repo]]\nname = "pub"\npath = "{pub.name}"\nlangs = ["py"]\nhub = true\n'
+        f'[[repo]]\nname = "pub"\npath = "{pub.name}"\nhub = true\n'
         'url = "https://example.invalid/pub"\n'
         f'[[repo]]\nname = "priv"\npath = "{priv.name}"\n'
-        f'[[repo]]\nname = "gopub"\npath = "{pub.name}"\nlangs = ["go"]\nhub = true\n',
+        f'[[repo]]\nname = "bare"\npath = "{priv.name}"\nhub = true\n',
     )
     hub = tmp_path / "HUB.md"
     hub.write_bytes(f"# hub\r\n{HUB_START}\r\n{HUB_END}\r\nafter\r\n".encode())
@@ -314,23 +219,21 @@ def test_hub_write_then_check(tmp_path):
     raw = hub.read_bytes()
     assert raw.startswith(f"# hub\r\n{HUB_START}".encode())
     assert raw.endswith(f"{HUB_END}\r\nafter\r\n".encode())
-    text = raw.decode()
-    assert "| Repo | Tests | CI gates | ADRs | Releases |" in text.splitlines()
-    assert "| [pub](https://example.invalid/pub) | 1 | 0 | — | — |" in text.splitlines()
-    assert "priv" not in text
-    lines = text.splitlines()
-    tests_at = lines.index("- **Tests**:")
-    assert lines[tests_at + 1].startswith("  - pub: static count: lines matching `^")
-    assert lines[tests_at + 2].startswith(
-        "  - gopub: static count: lines matching `^func"
+    lines = raw.decode().splitlines()
+    assert "| Repo | CI gates |" in lines
+    assert (
+        "| [pub](https://example.invalid/pub) | Lint, pr.yml, Tests, Queue, str.yaml |"
+        in lines
     )
+    assert "| bare | — |" in lines
+    assert "priv" not in raw.decode()
     assert stats.main(["--config", str(cfg), "--hub", str(hub), "--check"]) == 0
 
 
 def test_hub_check_stale_leaves_file_untouched(tmp_path):
     cfg, hub = _hub_setup(tmp_path)
     stats.main(["--config", str(cfg), "--hub", str(hub)])
-    stale = hub.read_bytes().replace(b"| 1 | 0 |", b"| 9 | 0 |")
+    stale = hub.read_bytes().replace(b"| Lint, ", b"| Lint2, ")
     assert stale != hub.read_bytes()
     hub.write_bytes(stale)
     assert stats.main(["--config", str(cfg), "--hub", str(hub), "--check"]) == 1

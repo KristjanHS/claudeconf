@@ -9,14 +9,13 @@ How I keep coding-agent output trustworthy: the rules, hooks, gates and review l
 
 [System](docs/system.md) · [Catalog](docs/catalog.md) · [Adopt](ADOPT.md) · [Changelog](CHANGELOG.md)
 
-![Statusline filling toward the session's token budget](docs/statusline.gif)
+Every change I make with a coding agent passes a second agent's review before it ships. A `code-reviewer`
+agent reads the finished diff in a fresh context, without the reasoning that produced it, and asks for
+proof that each new check can fail. Agents do the typing; I decide how it is checked.
 
-Long Claude Code sessions get slow and expensive, and when the context window fills up, Claude compacts
-it into a summary. Anything that only existed in the conversation is lost at that point.
-
-I use this config to push that moment back. Rules stay out of the prompt until Claude touches a file
-they apply to. Hooks catch destructive commands and bloated docs. A separate reviewer agent reads every
-finished change, and a budget hook tells a long run to wrap up before the window overflows.
+The rest of the config backs that loop. Rules say what good looks like and stay out of the prompt until
+Claude touches a file they apply to. Hooks block destructive commands and flag bloated docs. A budget
+hook tells a long run to wrap up before the context window fills.
 
 It assumes you already use Claude Code. Nothing installs itself, so you copy what you want into
 `~/.claude/` by hand. [docs/system.md](docs/system.md) shows how the pieces connect and the mistakes behind
@@ -24,27 +23,23 @@ each one.
 
 ## Quick start
 
-Start with the statusline from the GIF. It shows how much of the session's token budget you've used,
-and needs `bash`, `jq` and `git`. The statusline is one bash script, short enough to read before you run it;
-[`tests/test_statusline.py`](tests/test_statusline.py) pins its claims (no network, no writes, no escapes from data).
+Start with the reviewer. It is one Markdown file that defines a Claude Code subagent:
 
 ```sh
 git clone https://github.com/KristjanHS/claudeconf
-cp claudeconf/.claude/statusline.sh ~/.claude/statusline.sh
-chmod +x ~/.claude/statusline.sh
+mkdir -p ~/.claude/agents
+cp claudeconf/.claude/agents/code-reviewer.md ~/.claude/agents/code-reviewer.md
 ```
 
-Then add the `statusLine` entry to `~/.claude/settings.json`:
+Then tell Claude when to call it, with a line in `~/.claude/CLAUDE.md`:
 
-```json
-"statusLine": { "type": "command", "command": "~/.claude/statusline.sh", "padding": 0 }
+```markdown
+- After each finished change, send the plan and the diff to the `code-reviewer` agent, and fix what it marks Critical or Important before moving on.
 ```
 
-If the line comes up blank, or you want different thresholds, see
-[ADOPT.md §4](ADOPT.md#4-statusline).
-
-The statusline only shows the number. The [budget governor](#the-budget-governor) acts on it, and it's
-one file plus a `settings.json` entry ([ADOPT.md §3](ADOPT.md#3-runtime-hooks)).
+The file pins `model: opus`; change that line to review with another model.
+[docs/system.md](docs/system.md#review-loop-catch-what-slips-past-the-gates) shows how the loop runs
+here, and [ADOPT.md §7](ADOPT.md#7-rolling-it-out-to-a-team) how to try it with a team.
 
 ## What's in it
 
@@ -111,6 +106,35 @@ More: [delivery process](docs/delivery-process.md), [guardrails](docs/guardrails
   drop the hook if your tasks need more.
 - If your sessions stay under 120k tokens, the budget hook never fires.
 
+## Statusline and token budget
+
+![Statusline filling toward the session's token budget](docs/statusline.gif)
+
+Long Claude Code sessions get slow and expensive, and when the context window fills up, Claude compacts
+it into a summary. Anything that only existed in the conversation is lost at that point. The statusline
+shows how much of the session's token budget you've used, and needs `bash`, `jq` and `git`. It is one bash
+script, short enough to read before you run it;
+[`tests/test_statusline.py`](tests/test_statusline.py) pins its claims (no network, no writes, no escapes from data).
+
+From the clone in [Quick start](#quick-start):
+
+```sh
+cp claudeconf/.claude/statusline.sh ~/.claude/statusline.sh
+chmod +x ~/.claude/statusline.sh
+```
+
+Then add the `statusLine` entry to `~/.claude/settings.json`:
+
+```json
+"statusLine": { "type": "command", "command": "~/.claude/statusline.sh", "padding": 0 }
+```
+
+If the line comes up blank, or you want different thresholds, see
+[ADOPT.md §4](ADOPT.md#4-statusline).
+
+The statusline only shows the number. The [budget governor](#the-budget-governor) acts on it, and it's
+one file plus a `settings.json` entry ([ADOPT.md §3](ADOPT.md#3-runtime-hooks)).
+
 ## The budget governor
 
 After each commit (and after any Bash call once the transcript is large), `impag-budget-check.py` reads
@@ -146,16 +170,20 @@ demo: the line it guards is broken on purpose, and the check has to fail before 
 ([delivery process](docs/delivery-process.md)). The git hooks in [`hooks/`](hooks/) scan for secrets
 and private paths at commit and push, and CI re-runs `make test` and gitleaks on the server ([Tests](#tests)).
 
+**Where the history is.** The rules, hooks, skills and agents are a sync mirror of a private source repo,
+so their history here is `sync:` commits, not the individual changes and the reviews behind them.
+
 ## Built with it
 
-- [crash-dash](https://github.com/KristjanHS/crash-dash), a daily market-danger gauge, live ([app](https://crash-dash-pearl.vercel.app))
-- [transcribe-offline](https://github.com/KristjanHS/transcribe-offline) (51 tests, 11 releases)
-- [my-vector](https://github.com/KristjanHS/my-vector), a wire-pod fork (648 tests added)
-- [stt-faster](https://github.com/KristjanHS/stt-faster) (469 tests, 9 releases)
-- [slide-pipeline](https://github.com/KristjanHS/slide-pipeline), Markdown and JSON content to PowerPoint decks
+- [crash-dash](https://github.com/KristjanHS/crash-dash), a daily market-danger gauge, live ([app](https://crash-dash-pearl.vercel.app)). CI gates: CI, gitleaks, Scorecard
+- [transcribe-offline](https://github.com/KristjanHS/transcribe-offline), offline Estonian and English speech-to-text. CI gates: ci, gitleaks, release, Scorecard
+- [my-vector](https://github.com/KristjanHS/my-vector), a wire-pod fork. CI gates: Check, Docker, gitleaks, Scorecard
+- [stt-faster](https://github.com/KristjanHS/stt-faster), offline speech-to-text with speaker labels. CI gates: CI, CodeQL, Meta linters, Security, Security scans, Semgrep
+- [slide-pipeline](https://github.com/KristjanHS/slide-pipeline), Markdown and JSON content to PowerPoint decks. CI gates: Tests, gitleaks
 
-Tests are a static count of `def test_` and `func Test` at HEAD, counted by
-[`scripts/agentic_stats.py`](scripts/agentic_stats.py). Releases are release tags (`v*` tags, minus tags with no published release).
+CI gates are the GitHub workflows that run on a push, pull request or merge queue, listed by
+[`scripts/agentic_stats.py`](scripts/agentic_stats.py); jobs that run only on a schedule or by hand are
+left out. Scorecard is the OpenSSF Scorecard check.
 
 ## Tests
 
