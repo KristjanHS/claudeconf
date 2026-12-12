@@ -10,9 +10,12 @@ table copies (`test_readme_cost_figures.py`). The review table in docs/measureme
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
+import tomllib
+from pathlib import Path
 
 import pytest
 
@@ -24,11 +27,8 @@ PROJECTS = ("crash-dash", "my-vector", "transcribe-offline")
 REVERTED = "Agent commits later reverted"
 REVIEW_FIX = "Agent commits that fix a review finding"
 REVIEWS_PAGE = "docs/measurements/README.md"
-# column -> sibling checkout it counts; WITHOUT_COLUMN: the page says these have no review data
-REVIEW_HISTORIES = {
-    "crash-dash (private history)": "review-checkout",
-    "my-vector": "my-vector",
-}
+# WITHOUT_COLUMN: the page says these have no review data
+REVIEW_COLUMNS = ("crash-dash (private history)", "my-vector")
 WITHOUT_COLUMN = ("crash-dash", "transcribe-offline")
 
 
@@ -104,6 +104,17 @@ def test_summary_sentence_states_each_rows_range() -> None:
     assert sentence in " ".join(text.split())
 
 
+def review_checkout(column: str) -> str:
+    """Sibling checkout a column counts; a private one is named only in the private config."""
+    if "private" not in column:
+        return column
+    dotfiles = Path(os.environ.get("DOTFILES") or REPO_ROOT.parent / "dotfiles")
+    config = dotfiles / "claudeconf-publish" / "portfolio.toml"
+    if not config.is_file():
+        pytest.skip("the private config is not on this machine")
+    return tomllib.loads(config.read_text(encoding="utf-8"))["review_histories"][column]
+
+
 def review_stats(checkout: str) -> dict[str, str]:
     repo = REPO_ROOT.parent / checkout
     if not (repo / ".git").exists():
@@ -120,12 +131,12 @@ def review_stats(checkout: str) -> dict[str, str]:
 
 def test_review_table_has_one_column_per_pinned_history() -> None:
     table = page_table((REPO_ROOT / REVIEWS_PAGE).read_text(encoding="utf-8"))
-    assert all(list(cols) == list(REVIEW_HISTORIES) for cols in table.values())
+    assert all(list(cols) == list(REVIEW_COLUMNS) for cols in table.values())
 
 
-@pytest.mark.parametrize(("column", "checkout"), REVIEW_HISTORIES.items())
-def test_review_column_matches_its_history(column: str, checkout: str) -> None:
-    want = review_stats(checkout)
+@pytest.mark.parametrize("column", REVIEW_COLUMNS)
+def test_review_column_matches_its_history(column: str) -> None:
+    want = review_stats(review_checkout(column))
     table = page_table((REPO_ROOT / REVIEWS_PAGE).read_text(encoding="utf-8"))
     assert {label: cols[column] for label, cols in table.items()} == want
 
