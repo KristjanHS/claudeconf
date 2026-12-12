@@ -7,8 +7,8 @@ description: Refine rough ideas into designs via questioning and ideation.
 
 Turn rough ideas into designs through dialogue, structured ideation, and incremental validation.
 
-**Deep dives** → `~/.claude/references/mybrain-deep-dives.md` — mybrain-exclusive conditional branches only (this body carries every normal-path directive plus the gate that decides whether a branch fires): §Spec review (reviewer brief + 6-check checklist), §Model routing (sub-agent dispatch table). **Read SCOPED**: `grep -n '^## '`, then Read only the section a pointer names.
-Shared references, each pointed at from its step: ideation playbooks + Deep-mode phases → `ideation-techniques-library.md`; Iterate loop → `iterative-spec-loop.md`; step-2.6 contract → `architecture-assessment-gate.md`; delegation gate → `subagent-dispatch.md`.
+**Deep dives** → `${CLAUDE_SKILL_DIR}/../../references/mybrain-deep-dives.md` — mybrain-exclusive conditional branches only (this body carries every normal-path directive plus the gate that decides whether a branch fires): §Spec review (reviewer brief + 6-check checklist), §Model routing (sub-agent dispatch table). **Read SCOPED**: `grep -n '^## '`, then Read only the section a pointer names.
+Shared references, each pointed at from its step: ideation playbooks + Deep-mode phases → `${CLAUDE_SKILL_DIR}/../../references/ideation-techniques-library.md`; Iterate loop → `${CLAUDE_SKILL_DIR}/../../references/iterative-spec-loop.md`; step-2.6 contract → `${CLAUDE_SKILL_DIR}/../../references/architecture-assessment-gate.md`; delegation gate → `${CLAUDE_SKILL_DIR}/../../references/subagent-dispatch.md`.
 
 ---
 
@@ -43,7 +43,7 @@ If too large for a single design, break it into sub-projects: which pieces are i
 
 ### 1. Understand Context
 
-- **Recon through the delegation gate, not blanket reads** — delegation pays only when the session is long enough to re-bill the saved read (Deep mode, or Quick well past its opening turns — a short Quick step 1 rarely clears the startup, so lean inline). Dispatch `Explore` (Haiku) for a condensed brief when grounding needs a genuinely large unheld file (≥~800 lines), ≥2 such large reads, or a broad "where/how is X" sweep (≥3 grep rounds); otherwise inline-read — a single sub-~800-line file, a bounded grep + narrow window, anything already in context, recent commits, or a named doc. (Threshold + cost model → `~/.claude/references/subagent-dispatch.md`.)
+- **Recon through the delegation gate, not blanket reads** — delegation pays only when the session is long enough to re-bill the saved read (Deep mode, or Quick well past its opening turns — a short Quick step 1 rarely clears the startup, so lean inline). Dispatch `Explore` (Haiku) for a condensed brief when grounding needs a genuinely large unheld file (≥~800 lines), ≥2 such large reads, or a broad "where/how is X" sweep (≥3 grep rounds); otherwise inline-read — a single sub-~800-line file, a bounded grep + narrow window, anything already in context, recent commits, or a named doc. (Threshold + cost model → `${CLAUDE_SKILL_DIR}/../../references/subagent-dispatch.md`.)
 - **External research: delegate the sweep, inline the one-off** — same cost floor as recon. Run inline a single quick lookup (one `WebSearch`/`WebFetch` whose small answer the design needs verbatim); for a multi-source investigation or a library/approach comparison, dispatch `web-research` — it searches and reads (never `general-purpose` or `Explore`) — or use the `deep-research` skill for a genuinely large question — so only the synthesis enters the brainstorm.
 - Ask about background: what exists already, what prompted this, who is the audience, what constraints matter
 - Do NOT assume context -- ask
@@ -75,7 +75,7 @@ Then build 2-3 refactor alternatives (none / targeted / broader, with `file:line
 
 **Record the chosen depth in the design doc** (step 6) so `impag`'s later plan-authoring pass honors it instead of re-litigating.
 
-Contract + `Plan` brief + when-to-dispatch table → `~/.claude/references/architecture-assessment-gate.md`.
+Contract + `Plan` brief + when-to-dispatch table → `${CLAUDE_SKILL_DIR}/../../references/architecture-assessment-gate.md`.
 
 ### 3. Propose 2-3 Approaches
 
@@ -131,8 +131,8 @@ Include: goals, chosen approach (and why), design details, key decisions, out-of
 **Skip when** either holds: **no doc was written** (Step 6's default -- the analysis lives in chat, so a fresh sub-agent has nothing to read and there is nothing to fold corrections into); or the design is net-new/greenfield with no claims about existing code, small (1-2 files, single phase), and easily reversible -- a fresh-context pass buys nothing there.
 State e.g. `"Spec review skipped -- greenfield, no code claims"` and go straight to step 8.
 
-When the gate fires: **do NOT review your own spec inline** -- as its author you carry the rationalizations that produced it. Dispatch a **fresh sub-agent that did not write the doc** (`Agent(subagent_type="code-reviewer")`, or a read-only `general-purpose`) to review against the actual codebase, instructed to **verify, not validate**.
-Reviewer brief + its 6 checks (claim verification · placeholder scan · internal consistency · scope · ambiguity · re-work audit) → `~/.claude/references/mybrain-deep-dives.md` §Spec review.
+When the gate fires: **do NOT review your own spec inline** -- as its author you carry the rationalizations that produced it. Dispatch a **fresh sub-agent that did not write the doc** (`Agent(subagent_type="code-reviewer")` (`delivery-loop:code-reviewer` when installed as the plugin), or a read-only `general-purpose`) to review against the actual codebase, instructed to **verify, not validate**.
+Reviewer brief + its 6 checks (claim verification · placeholder scan · internal consistency · scope · ambiguity · re-work audit) → `${CLAUDE_SKILL_DIR}/../../references/mybrain-deep-dives.md` §Spec review.
 
 Fold the reviewer's corrections into the doc, then ask the user to review the written spec before proceeding.
 
@@ -157,7 +157,7 @@ Understand context and clarify through questions.
 After clarifying, select 1-3 techniques. Apply them one at a time; present results after each and ask if the user wants to keep exploring or move to convergence. Tell the user which technique you're using and why. Techniques can be dispatched in parallel as subagents.
 
 Techniques: Perspective Multiplication · Inversion · SCAMPER Decomposition · Analogical Transfer · Constraint Variation · Scenario Exploration · Assumption Challenge.
-Situation→technique selection table + per-technique playbook (steps, prompts, presentation tips) → `~/.claude/references/ideation-techniques-library.md` §Technique selection guide.
+Situation→technique selection table + per-technique playbook (steps, prompts, presentation tips) → `${CLAUDE_SKILL_DIR}/../../references/ideation-techniques-library.md` §Technique selection guide.
 
 ### Convergence
 
@@ -166,7 +166,7 @@ After ideation, synthesize the most promising ideas into 2-3 concrete approaches
 ### Step 5.5: Deepen (Deep Mode Only)
 
 After the user selects an approach from the evaluation matrix, go deeper via **Abstraction Laddering**, **Hidden Assumptions**, and **Pre-Mortem**. Incorporate mitigations into the final design, then continue with steps 5-8.
-Procedure for each three → `~/.claude/references/ideation-techniques-library.md` §Deepen phase.
+Procedure for each three → `${CLAUDE_SKILL_DIR}/../../references/ideation-techniques-library.md` §Deepen phase.
 
 ---
 
@@ -178,7 +178,7 @@ Run a per-increment loop instead of re-running the design-doc → spec-doc chain
 Loop: **re-pick** from the backlog → **design gate** → **detail** into a thin `docs/plans/YYYY-MM-DD-<increment>-spec.md` (never inline build detail in the living spec) → hand off `/qimpag <that file>` → **collapse on ship** (`impag` archives the file; the NEXT run's re-pick turns its backlog entry into a one-line ✅ + commits). **Auto-trigger:** a spec whose increments are ALL shipped (✅ or archived under `docs/plans/archive/`) means "pick + detail the next" -- do it unprompted.
 **Design gate** -- run `mybrain`-quick scoped to the increment (before the per-increment file) only for a **new shared seam**, an **unsettled approach**, or a parked **"open call"** the living spec lists; else skip straight to the thin file + qimpag.
 
-Per-step detail + gate examples → `~/.claude/references/iterative-spec-loop.md` §Executable per-increment loop; that file also holds the rationale, doc mechanics reconciling with `impag`'s per-stage-plan-files rule, and gate calibration.
+Per-step detail + gate examples → `${CLAUDE_SKILL_DIR}/../../references/iterative-spec-loop.md` §Executable per-increment loop; that file also holds the rationale, doc mechanics reconciling with `impag`'s per-stage-plan-files rule, and gate calibration.
 
 ---
 
@@ -187,4 +187,4 @@ Per-step detail + gate examples → `~/.claude/references/iterative-spec-loop.md
 Mirrors `impag`: the **main brainstorm runs on Fable at `medium` effort** (the session default) -- every clarifying question and design section inherits its judgement, so a downshift there cascades.
 **Omit the `model` param by default** — unset runs the frontmatter pin (model-swap's control point); an explicit `model:` overrides the pin yet keeps pinned effort (no per-call knob). Pass one only where the table deliberately differs from the pin (tier labels = baseline pins, not params to copy) — never `sonnet` (retired).
 
-Per-dispatch table -- architecture-assessment grounding (2.6), spec review (7), external research (1/3), ideation techniques (2.5) -- plus the `Explore`-pins-to-`low` caveat → `~/.claude/references/mybrain-deep-dives.md` §Model routing. Skip it entirely on a run that dispatches nothing.
+Per-dispatch table -- architecture-assessment grounding (2.6), spec review (7), external research (1/3), ideation techniques (2.5) -- plus the `Explore`-pins-to-`low` caveat → `${CLAUDE_SKILL_DIR}/../../references/mybrain-deep-dives.md` §Model routing. Skip it entirely on a run that dispatches nothing.

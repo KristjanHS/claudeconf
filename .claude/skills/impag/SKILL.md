@@ -5,7 +5,7 @@ description: Implement a plan full-auto; never stop to ask.
 
 $ARGUMENTS — plan file path (default: most recent in `docs/plans/`).
 
-Deep dives → `~/.claude/references/impag-deep-dives.md` (abnormal conditions only): `grep -n '^## '`, then Read one section.
+Deep dives → `${CLAUDE_SKILL_DIR}/../../references/impag-deep-dives.md` (abnormal conditions only): `grep -n '^## '`, then Read one section.
 
 ## Process
 
@@ -36,10 +36,10 @@ Deep dives → `~/.claude/references/impag-deep-dives.md` (abnormal conditions o
       (d) recon informing plan-WRITING: only an `Explore` brief enters the parent;
       (e) past the 4f zone AND the task opens fresh territory.
       Inline recon is right in ONLY three cases: (i) the file was Read this session; (ii) bounded pick-and-test (§Rules); (iii) a short file (<~300 lines); a 300–800-line file edits inline via Grep + windows, never a full Read. Gate (a) outranks all three; count large unheld READS, not files to edit. (→ deep-dives §Step 3 — delegate only when it pays.)
-   - Parallelize only adjacent tasks independent without reading code (different dirs, or the plan says parallel). Serialize otherwise; after parallel work, run `subagent-dispatch.md` §Parallelization discipline.
+   - Parallelize only adjacent tasks independent without reading code (different dirs, or the plan says parallel). Serialize otherwise; after parallel work, run `${CLAUDE_SKILL_DIR}/../../references/subagent-dispatch.md` §Parallelization discipline.
    - Research-style plans (no code) → deep-dives §Step 3 — research-style plans.
    - Delegate brief: implement Stage N from [plan]; self-verify with targeted tests + type-checker + every cheap lint the gate command chains, and name the commands in the brief; do NOT commit; touch only focus files (+ related imports/tests); return AS YOUR FINAL MESSAGE, after the self-verify: test command + summary line (no log, no diff), ALL files touched, issues. Scope comes from `git status --short` + that files-touched list. A direct stage must self-verify the same way.
-      Pre-resolve, then bound: pass each command/probe/URL verbatim, resolved before dispatch; on failure the subagent reports and stops. Commands run as `… 2>&1 | tail -20`; re-run only the failing file. ⛔ Never chain `&& git commit` after a `| tail` gate. Verify-only briefs → `subagent-dispatch.md` §Verify-agent briefs.
+      Pre-resolve, then bound: pass each command/probe/URL verbatim, resolved before dispatch; on failure the subagent reports and stops. Commands run as `… 2>&1 | tail -20`; re-run only the failing file. ⛔ Never chain `&& git commit` after a `| tail` gate. Verify-only briefs → `${CLAUDE_SKILL_DIR}/../../references/subagent-dispatch.md` §Verify-agent briefs.
       Every brief that AUTHORS or CHANGES assertions carries this clause verbatim (verify-only briefs omit it):
       *"Any falsifier/grep/confirmer you author must be ABLE to fail (a confirmer likewise to ESTABLISH) — run it file-wide, exclude comment lines, never ship one vacuous by construction (a TS symbol in `.sql`) or indicting its own docblock. This binds TEST ASSERTIONS too: a new/changed assertion owes a red demo — mutate the exact line it guards on a copy of the working tree outside the repo (mktemp/scratchpad, uncommitted edits included — not a git worktree) or through the repo's red-demo runner if it has one, confirm the failure and record the failing output in the commit message — before calling the stage verified. Scope the run to the narrowest selector that reaches the guarded line; batch independent demos in one call, one mutation per copy. In-tree only if the harness can't run from a copy: then restore by re-typing (never `git checkout -- <file>` — it destroys the uncommitted work) and never commit the mutated state (a broken SHA on main = bisect landmine)."*
 
@@ -55,7 +55,7 @@ Deep dives → `~/.claude/references/impag-deep-dives.md` (abnormal conditions o
 
 5. **Failed task** — direct edit: fix inline. Dispatched subagent errors: dispatch a fresh fix subagent with the error details. Either path failing twice on the same issue → ask user.
 
-6. **Final review** — run the repo's full suite + type-checker (the batch deferred from 4c) in the orchestrator as background Bash piped through `tail -15`, never inside a verify subagent. Read the command from `CLAUDE.md` (`make test-bats` in dotfiles; `pytest tests/ -q` + `pyright` for Python); no type-checker → skip that half; never invent a gate. Then a fresh `code-reviewer` subagent (never inline review) over `BASE_SHA..HEAD_SHA`.
+6. **Final review** — run the repo's full suite + type-checker (the batch deferred from 4c) in the orchestrator as background Bash piped through `tail -15`, never inside a verify subagent. Read the command from `CLAUDE.md` (`make test-bats` in dotfiles; `pytest tests/ -q` + `pyright` for Python); no type-checker → skip that half; never invent a gate. Then a fresh `code-reviewer` subagent (`delivery-loop:code-reviewer` when installed as the plugin) (never inline review) over `BASE_SHA..HEAD_SHA`.
    - Brief: the plan path + 3–5 concrete verification targets (risky seams/invariants); never paste the diff. `code-reviewer` not registered → don't silently degrade → deep-dives §Step 6 — code-reviewer fallback.
    - Plan-scheduled review wins: a wrap-up before the plan's own final review skips this one; record deferral + range in project_state, and re-measure the range to the plan's own commits before dispatch → deep-dives §Step 6 — deferred plan-scheduled review.
    - End the turn on the dispatch: a ≤2-line status, no recap while review runs.
@@ -72,13 +72,13 @@ Deep dives → `~/.claude/references/impag-deep-dives.md` (abnormal conditions o
    - Prune fully-merged branches (`git merge-base --is-ancestor <branch> <integration>`) with `git branch -d`, never a permanent dev branch. Delete the remote (`git push origin --delete <branch>`) only where push works (the host, not a devcontainer); else list stale remotes.
    - Continue to step 9 in the same response.
 
-9. **Retrospective — capture-gated, budget-deferred.** Run `/retro` only for a capture item (durable gotcha, user correction, superseded doc claim) whose class isn't recorded: grep its destination first. None → print `retro skipped — no capture items`; zero is normal.
+9. **Retrospective — capture-gated, budget-deferred.** If the `retro` skill is installed, run `/retro`, and only for a capture item (durable gotcha, user correction, superseded doc claim) whose class isn't recorded: grep its destination first. None → print `retro skipped — no capture items`; zero is normal.
    - Never run it past the 4f zone (200k+): put a ≤1-line `retro owed: <items>` in "Next action" and end. Admit only an item already one sentence naming its destination doc; else drop it, never park it. Better: write it home now, no marker. (→ deep-dives §Step 9 — the retro marker's admission test.)
    - In budget with items: invoke it in the same turn at the main conversation level, NOT as a subagent. Don't narrate 7→8→9.
 
 ## project_state
 
-`project_state.md` at `~/.claude/projects/<cwd-slug>/memory/` is impag's live pointer, read by `impag-chain` to re-fire; model → `memory-system.md` §Rolling state. Memory writes are silent: never narrate them.
+`project_state.md` at `~/.claude/projects/<cwd-slug>/memory/` is impag's live pointer, read by `impag-chain` to re-fire; model → `${CLAUDE_SKILL_DIR}/../../references/memory-system.md` §Rolling state. Memory writes are silent: never narrate them.
 
 - One `Write` per turn: steps 1, 2, 4f, 7, 8 and 9 contribute lines; it fires at the last contributing step of the turn.
 - Admission test: open or owed, the next session is wrong without it, and no cheaper source has it. ≤200 chars per item, no evidence or rationale; a paragraph belongs in a doc. (→ deep-dives §project_state — the admission test's exclusion lists.)
@@ -115,5 +115,5 @@ Match the legacy `: N` suffix, but always EMIT the no-suffix form above.
 - A late human-input pause is a stop, not a wait: past the 4f zone, write the question into "Next action" if it gates the armed item (else roadmap `§OWED[USER]`), leave the chain un-armed, end the turn. Ask inline only when the user spoke this turn and the answer unblocks a task in flight. (→ deep-dives §Rules — late human-input pause.)
 - Late-session recon whose only deliverable is a roadmap note or a pass/fail verdict → `Explore` or defer. A plan-contract (qimpag questions, addendum anchors) needs a brief, not the subsystem. Gauge budget BEFORE deep-reading a next stage's files; prefer chaining. Reconned anyway → bank the design into the plan doc or its addendum, never `project_state`. (→ deep-dives §Step 3 — execution recon needs the same bound.)
 - Pick-and-test recon: confirm a plan-cited symbol with one grep plus a ~20–40-line window, then edit; tests adjudicate, not a multi-file derivation. An underdetermined value → pick the plan's default and let the test decide, but sanity-bound a one-sided-verifiable constant. A constant cited with no value is a plan gap: surface it at step 1.
-- A per-stage plan file only when a session NOT executing the stage would re-read its plan; then its own `docs/plans/` file, never appended to a growing design doc (iteration specs → `~/.claude/references/iterative-spec-loop.md` §Doc mechanics). (→ deep-dives §Rules — per-stage plan files.)
-- Numeric ecosystem constants in a plan (cache TTLs, autocompact thresholds, timeouts, retention counts) → web-verify before shipping (`~/.claude/references/pre-ship-sweeps.md` §External-ecosystem constants).
+- A per-stage plan file only when a session NOT executing the stage would re-read its plan; then its own `docs/plans/` file, never appended to a growing design doc (iteration specs → `${CLAUDE_SKILL_DIR}/../../references/iterative-spec-loop.md` §Doc mechanics). (→ deep-dives §Rules — per-stage plan files.)
+- Numeric ecosystem constants in a plan (cache TTLs, autocompact thresholds, timeouts, retention counts) → web-verify before shipping (`${CLAUDE_SKILL_DIR}/../../references/pre-ship-sweeps.md` §External-ecosystem constants).

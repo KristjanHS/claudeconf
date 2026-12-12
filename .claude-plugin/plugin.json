@@ -6,6 +6,12 @@
   "homepage": "https://github.com/KristjanHS/claudeconf",
   "repository": "https://github.com/KristjanHS/claudeconf",
   "license": "MIT",
-  "skills": ["./.claude/skills/brutal-honesty-review"],
+  "skills": [
+    "./.claude/skills/mybrain",
+    "./.claude/skills/qimpag",
+    "./.claude/skills/impag",
+    "./.claude/skills/finishing-a-development-branch",
+    "./.claude/skills/brutal-honesty-review"
+  ],
   "agents": ["./.claude/agents/code-reviewer.md"]
 }

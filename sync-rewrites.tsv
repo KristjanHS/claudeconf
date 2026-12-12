@@ -1,0 +1,8 @@
+# <dst prefix>\t<regex>\t<replacement>: applied by `make sync` to targets under that prefix only, after the private rewrites.
+# The delivery-loop plugin installs outside ~/.claude/, so its skills find references relative to themselves.
+.claude/skills/impag/SKILL.md	~/\.claude/references/	${CLAUDE_SKILL_DIR}/../../references/
+.claude/skills/impag/SKILL.md	`(architecture-assessment-gate|ideation-techniques-library|iterative-spec-loop|memory-system|subagent-dispatch)\.md`	`${CLAUDE_SKILL_DIR}/../../references/\1.md`
+.claude/skills/mybrain/SKILL.md	~/\.claude/references/	${CLAUDE_SKILL_DIR}/../../references/
+.claude/skills/mybrain/SKILL.md	`(architecture-assessment-gate|ideation-techniques-library|iterative-spec-loop|memory-system|subagent-dispatch)\.md`	`${CLAUDE_SKILL_DIR}/../../references/\1.md`
+.claude/skills/impag/SKILL.md	a fresh `code-reviewer` subagent	a fresh `code-reviewer` subagent (`delivery-loop:code-reviewer` when installed as the plugin)
+.claude/skills/mybrain/SKILL.md	`Agent\(subagent_type="code-reviewer"\)`	`Agent(subagent_type="code-reviewer")` (`delivery-loop:code-reviewer` when installed as the plugin)
