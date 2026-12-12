@@ -1,0 +1,12 @@
+{
+  "name": "claudeconf",
+  "description": "The delivery loop from claudeconf: plan, execute in stages, review in a fresh context.",
+  "owner": { "name": "KristjanHS", "url": "https://github.com/KristjanHS" },
+  "plugins": [
+    {
+      "name": "delivery-loop",
+      "description": "Plan, run the plan a stage at a time, and have a fresh agent review each finished change.",
+      "source": "./"
+    }
+  ]
+}

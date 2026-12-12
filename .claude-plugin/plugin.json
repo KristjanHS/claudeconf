@@ -1,0 +1,11 @@
+{
+  "name": "delivery-loop",
+  "description": "Plan, run the plan a stage at a time, and have a fresh agent review each finished change.",
+  "version": "0.1.0",
+  "author": { "name": "KristjanHS", "url": "https://github.com/KristjanHS" },
+  "homepage": "https://github.com/KristjanHS/claudeconf",
+  "repository": "https://github.com/KristjanHS/claudeconf",
+  "license": "MIT",
+  "skills": ["./.claude/skills/brutal-honesty-review"],
+  "agents": ["./.claude/agents/code-reviewer.md"]
+}
