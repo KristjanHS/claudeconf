@@ -124,6 +124,23 @@ def test_rewrites_apply_before_term_check():
 # --- engine ---------------------------------------------------------------
 
 
+def test_scoped_rewrite_hits_only_its_dst_prefix(repos):
+    dot, root = repos
+    commit(dot, {"skills/s1/SKILL.md": "see ~/x\n"})
+    (root / sync.SCOPED).write_text("# c\n.claude/skills/\t~/(\\w)\t${DIR}/\\1\n")
+    assert run(root) == 0
+    assert (root / ".claude/skills/s1/SKILL.md").read_text() == "see ${DIR}/x\n"
+    assert (root / ".claude/rules/a.md").read_text() == "see ~/x\n"
+
+
+@pytest.mark.parametrize("line", ["a\tb", "\ta\tb", "a\tb\tc\td"])
+def test_malformed_scoped_rewrite_is_an_error(repos, line):
+    _, root = repos
+    (root / sync.SCOPED).write_text(line + "\n")
+    with pytest.raises(SystemExit, match="bad sync-rewrites.tsv line"):
+        run(root)
+
+
 def test_sync_writes_manifest_files(repos, capsys):
     _, root = repos
     assert run(root) == 0

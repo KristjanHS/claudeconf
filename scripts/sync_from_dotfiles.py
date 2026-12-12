@@ -20,6 +20,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = "sync-manifest.txt"
 IGNORE = "sync-ignore.txt"
+SCOPED = "sync-rewrites.tsv"
 TERMS = "claudeconf-publish/private-terms.txt"
 REWRITES = "claudeconf-publish/rewrites.tsv"
 NEVER_SYNC = frozenset({".claude/CLAUDE.md", ".claude/settings.json"})
@@ -152,6 +153,21 @@ def load_rewrites(head: DotfilesHead) -> list[tuple[re.Pattern[str], str]]:
             continue
         pattern, _, repl = ln.partition("\t")
         rules.append((re.compile(pattern), repl))
+    return rules
+
+
+def load_scoped(root: Path) -> list[tuple[str, re.Pattern[str], str]]:
+    """SCOPED lines `<dst prefix>\t<regex>\t<replacement>`, for targets under that prefix only."""
+    if not (root / SCOPED).is_file():
+        return []
+    rules = []
+    for ln in (root / SCOPED).read_text().splitlines():
+        if not ln.strip() or ln.startswith("#"):
+            continue
+        fields = ln.split("\t")
+        if len(fields) != 3 or not fields[0]:
+            raise SystemExit(f"error: bad {SCOPED} line: {ln}")
+        rules.append((fields[0], re.compile(fields[1]), fields[2]))
     return rules
 
 
@@ -371,7 +387,7 @@ def run(root: Path, dotfiles: Path, mode: str) -> tuple[Result, list[str], list[
     files = expand(head, pairs)
     head.load([src for _, src in files if src in head.tree])
     terms = load_terms(head)
-    rewrites = load_rewrites(head)
+    rewrites, scoped = load_rewrites(head), load_scoped(root)
     published = {dst for dst, _ in files if dst}
     res, cites = Result(), set()
 
@@ -394,7 +410,8 @@ def run(root: Path, dotfiles: Path, mode: str) -> tuple[Result, list[str], list[
             res.refused.append((dst, "not utf-8"))
             continue
         try:
-            text = sanitize(raw, Path(dst).suffix, terms, rewrites)
+            own = [(rx, repl) for prefix, rx, repl in scoped if dst.startswith(prefix)]
+            text = sanitize(raw, Path(dst).suffix, terms, [*rewrites, *own])
         except Refused as exc:
             res.refused.append((dst, str(exc)))
             continue
