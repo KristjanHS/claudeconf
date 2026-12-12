@@ -16,7 +16,7 @@ dangerous.
 | `pre-compact.py` | `PreCompact` | Copies the transcript to `~/.claude/projects/<cwd-slug>/snapshots/` before compaction, with the active plan, task and todos in `sidecar.json` |
 | `post-compact-restore.py` | `SessionStart` (`compact\|resume`) | Prints where the newest snapshot is and which plan and task were active |
 | `docs-bloat-gate.py` | `PreToolUse` (`Write\|Edit\|Bash`) | Nudges on bloated `.md` writes, blocks growth of capped files; [section below](#docs-bloat-gatepy) |
-| `impag-budget-check.py` | `PostToolUse` (`Bash`) | Tells a long `/impag` run when to wrap up; [section below](#impag-budget-checkpy) |
+| `impag-budget-check.py` | `PostToolUse` (`Bash`; `*` in the plugin) | Tells a long `/impag` run when to wrap up; [section below](#impag-budget-checkpy) |
 | `destructive-bash-gate.py` | `PreToolUse` (`Bash`) | Blocks destructive commands that deny rules miss; [section below](#destructive-bash-gatepy) |
 | `external-process-test-gate.py` | `PreToolUse` (`Write\|Edit`) | Keeps docker, browser and HTTP tests in `tests/manual/`; [section below](#external-process-test-gatepy) |
 | `agent-model-pin-gate.py` | `PreToolUse` (`Agent`) | Blocks an Agent call whose model family differs from the agent's pin; [section below](#agent-model-pin-gatepy) |
@@ -56,7 +56,8 @@ last 64 KB of the transcript and adds up three counts from the last assistant tu
 At 120k, 150k and 175k tokens it sends a one-time note that says keep going. At 200k it tells Claude, on
 every commit, to start nothing new: finish what's in flight, save the remaining tasks, run code review,
 finish the branch and record the retro as owed. A sub-agent gets a note at 150k and a stop at 200k telling
-it to end with a report the next agent can continue from, checked only when it runs Bash.
+it to end with a report the next agent can continue from, checked
+only when it runs Bash, or after every tool call with the `*` matcher the plugin uses.
 
 Notes go through the `additionalContext` JSON envelope, because plain `PostToolUse` stdout never reaches
 Claude. If the count drops 20k below the session's high, the hook takes it as a compaction and re-arms the

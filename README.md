@@ -58,7 +58,7 @@ It adds:
   `/delivery-loop:brutal-honesty-review` critiques code, tests or claims
 - the `delivery-loop:code-reviewer` agent that `impag` sends finished work to
 - the [budget hook](#the-budget-governor), which runs after every tool call in every session, not only during
-  `impag`, and needs `python3`
+  `impag`, and needs `python3`; it keeps a small `.impag-budget-fired-*` marker file beside the transcript
 
 It adds no rules, settings or memory layout. `impag` keeps its notes on what to do next in Claude Code's own
 project memory folder, `~/.claude/projects/<project>/memory/project_state.md`. If you already copied the
@@ -90,7 +90,7 @@ fires. The table is generated from the repo, and `make test` fails when it goes 
 | Always loaded: `CLAUDE.md` | 2,872 bytes (~718 tokens) |
 | Path-gated rules | 9 |
 | References | 23 |
-| On demand: rules + references | 241,493 bytes |
+| On demand: rules + references | 241,530 bytes |
 | Statusline budget window | 300,000 tokens |
 | Budget soft bands | 120,000 / 150,000 / 175,000 tokens |
 | Budget hard stop | 200,000 tokens |

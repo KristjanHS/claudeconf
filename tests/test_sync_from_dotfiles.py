@@ -133,6 +133,14 @@ def test_scoped_rewrite_hits_only_its_dst_prefix(repos):
     assert (root / ".claude/rules/a.md").read_text() == "see ~/x\n"
 
 
+def test_scoped_rewrite_cannot_publish_a_private_term(repos, capsys):
+    _, root = repos
+    (root / sync.SCOPED).write_text(".claude/skills/s1/SKILL.md\tskill\tsecretco\n")
+    run(root)
+    assert "1 refused" in capsys.readouterr().out
+    assert not (root / ".claude/skills/s1/SKILL.md").exists()
+
+
 @pytest.mark.parametrize("line", ["a\tb", "\ta\tb", "a\tb\tc\td"])
 def test_malformed_scoped_rewrite_is_an_error(repos, line):
     _, root = repos

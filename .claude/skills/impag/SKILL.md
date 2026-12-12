@@ -10,7 +10,7 @@ Deep dives → `${CLAUDE_SKILL_DIR}/../../references/impag-deep-dives.md` (abnor
 ## Process
 
 1. **Load plan — scoped.** Read only the target stage (grep `^##` headers) or, in a roadmap, grep the item. Never full-read either shape. Identify tasks + dependencies.
-   - Target: the "Next action" pointer, else the most-recent plan in `docs/plans/`; a user-typed plan arg beats the pointer. A `retro owed: <items>` marker runs first (scoped `/retro`, then clear it).
+   - Target: the "Next action" pointer, else the most-recent plan in `docs/plans/`; a user-typed plan arg beats the pointer. A `retro owed: <items>` marker runs first (scoped `/retro` if installed, then clear it).
    - The pointer wins on the target, not its facts: on resume, reconcile every live claim against its falsifier.
    - Is the plan a live sibling's? Check before the questions round and long dispatches: `git log --format='%h %ci %s' -5 -- <plan> <edit sites>`; fresh commits from another session → next plan or ask, never duplicate it.
    - Plan COMPLETE or `Status:` CLOSED/SHIPPED → archive it now per step 8a (this session's first commit, not a finding), then announce the pivot to its deferred work. No open work → report; never invent tasks.

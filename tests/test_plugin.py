@@ -31,7 +31,29 @@ def bad_cites(text: str) -> list[str]:
             continue
         if cite != REF_PREFIX + name or not (REFS / name).is_file():
             bad.append(cite)
-    return bad + re.findall(r"~/\.claude/(?!projects/)\S*", text)
+    return bad + re.findall(r"(?:~|\$HOME)/\.claude/(?!projects/)\S*", text)
+
+
+def test_manifest_lists_the_ship_set_and_every_path_exists() -> None:
+    assert {s.rsplit("/", 1)[1] for s in PLUGIN["skills"]} == {
+        "mybrain",
+        "qimpag",
+        "impag",
+        "finishing-a-development-branch",
+        "brutal-honesty-review",
+    }
+    assert PLUGIN["agents"] == ["./.claude/agents/code-reviewer.md"]
+    commands = [
+        hook["command"]
+        for groups in PLUGIN["hooks"].values()
+        for group in groups
+        for hook in group["hooks"]
+    ]
+    scripts = [re.search(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\"]+)", c) for c in commands]
+    assert scripts and all(scripts)
+    paths = [f"{s}/SKILL.md" for s in PLUGIN["skills"]] + PLUGIN["agents"]
+    paths += [m[1] for m in scripts if m]
+    assert [p for p in paths if not (REPO_ROOT / p).is_file()] == []
 
 
 @pytest.mark.parametrize("skill", PLUGIN["skills"])
@@ -46,6 +68,7 @@ def test_shipped_skill_cites_resolve(skill: str) -> None:
         "`memory-system.md`",
         f"`{REF_PREFIX}not-shipped.md`",
         "~/.claude/rules/",
+        "$HOME/.claude/hooks/x.py",
     ],
 )
 def test_unresolvable_cite_is_caught(cite: str) -> None:
@@ -56,4 +79,10 @@ def test_unresolvable_cite_is_caught(cite: str) -> None:
 def test_dispatching_skill_names_the_plugin_reviewer(skill: str) -> None:
     """A bare agent name does not resolve to a plugin agent."""
     text = (REPO_ROOT / ".claude" / "skills" / skill / "SKILL.md").read_text()
-    assert f"{PLUGIN['name']}:code-reviewer" in text
+    dispatches = [
+        ln
+        for ln in text.splitlines()
+        if "fresh `code-reviewer`" in ln or 'subagent_type="code-reviewer"' in ln
+    ]
+    assert dispatches
+    assert all(f"{PLUGIN['name']}:code-reviewer" in ln for ln in dispatches)
