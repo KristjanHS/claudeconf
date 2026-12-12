@@ -27,3 +27,9 @@ skills/supabase-postgres-best-practices/
 skills/xlsx/
 claude/.claude/references/portfolio-docs-style.md
 claude/.claude/references/repo-split-recipe.md
+# derived from a GPL-3.0 upstream (NeoLabHQ/context-engineering-kit), so not published in this MIT repo.
+skills/kaizen-analyse/
+skills/kaizen-analyse-problem/
+skills/kaizen-kaizen/
+skills/kaizen-plan-do-check-act/
+skills/kaizen-why/

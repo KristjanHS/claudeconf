@@ -156,16 +156,6 @@ tools I keep around.
 - `finishing-a-development-branch` verifies tests, reports branch state, merges into `main` and leaves
   `main` checked out. It never pushes.
 
-### Kaizen
-
-Continuous-improvement skills, meant to be copied as a set.
-
-- `kaizen-kaizen` applies Kaizen (small iterations, error-proofing, YAGNI) to one change.
-- `kaizen-analyse` picks a method (Gemba, Value Stream or Muda) for a target.
-- `kaizen-analyse-problem`: A3 one-page problem analysis, root cause plus actions; carries the 6M fishbone.
-- `kaizen-plan-do-check-act`: PDCA experiment cycle.
-- `kaizen-why`: Five Whys, from symptom to cause.
-
 ### Writing
 
 - `detect-ai-text-humanize` either checks whether text reads as AI-written, with reasons per passage,

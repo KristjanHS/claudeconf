@@ -49,10 +49,6 @@
 .claude/skills/finishing-a-development-branch/ <- skills/finishing-a-development-branch/
 .claude/skills/impag/ <- skills/impag/
 .claude/skills/install-skill/ <- skills/install-skill/
-.claude/skills/kaizen-analyse-problem/ <- skills/kaizen-analyse-problem/
-.claude/skills/kaizen-analyse/ <- skills/kaizen-analyse/
-.claude/skills/kaizen-kaizen/ <- skills/kaizen-kaizen/
-.claude/skills/kaizen-plan-do-check-act/ <- skills/kaizen-plan-do-check-act/
 .claude/skills/mybrain/ <- skills/mybrain/
 .claude/skills/python-simplifier/ <- skills/python-simplifier/
 .claude/skills/qimpag/ <- skills/qimpag/

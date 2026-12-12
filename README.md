@@ -69,7 +69,7 @@ fires. The table is generated from the repo, and `make test` fails when it goes 
 | Statusline budget window | 300,000 tokens |
 | Budget soft bands | 120,000 / 150,000 / 175,000 tokens |
 | Budget hard stop | 200,000 tokens |
-| Skills | 27 |
+| Skills | 22 |
 | Hooks | 12 |
 
 Regenerate: `python3 scripts/context_cost.py --readme README.md`
@@ -197,4 +197,4 @@ lists. The drift and CI-gate checks skip when the source repo isn't on disk, and
 skips a listed repo that isn't checked out. CI runs `make test` on pushes to `main` and on pull
 requests, and gitleaks on every push and pull request.
 
-MIT licensed. Written by [Kristjan](https://github.com/KristjanHS).
+MIT licensed; parts adapted from other projects keep their own notices ([third-party notices](THIRD_PARTY_NOTICES.md)). Written by [Kristjan](https://github.com/KristjanHS).

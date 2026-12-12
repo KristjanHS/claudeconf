@@ -77,7 +77,7 @@ cp .claude/references/*.md ~/.claude/references/
 ```
 
 Several skills read files from `~/.claude/references/`, so copy the references along with them.
-[docs/catalog.md](docs/catalog.md#skills) lists every skill. The `kaizen-*` skills work as a set.
+[docs/catalog.md](docs/catalog.md#skills) lists every skill.
 `ext-repo-safety` needs the `bin/bin/` helpers on your `PATH` (step 3).
 
 Smoke test: type `/` in a session and look for the copied skills in the list.
