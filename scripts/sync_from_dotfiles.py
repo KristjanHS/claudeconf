@@ -35,7 +35,7 @@ SKILLS_ROOT = "skills/"
 
 HOME_RE = re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+/")
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-INCLUDE_RE = re.compile(r"^#include[ \t]+(\S+)[ \t]*$", re.M)
+INCLUDE_RE = re.compile(r"^[ \t]*#[ \t]*include\b(.*)$", re.M)
 CITE_RE = re.compile(r"\b((?:references|rules)/[A-Za-z0-9._-]+\.md)\b")
 FOLD_RE = re.compile(r"\bfold(s|ed|ing)?\b", re.I)  # same rule as test_public_wording
 KINDS = {
@@ -139,13 +139,13 @@ class DotfilesHead:
 def load_terms(head: DotfilesHead) -> list[str] | None:
     """TERMS entries, then those of each list a `#include <path>` line in it names.
 
-    None without TERMS; a named list that is missing or empty aborts the run.
+    None without TERMS; a named list that is missing or empty, or a malformed line, aborts the run.
     """
     if TERMS not in head.tree:
         return None
     text = head.read(TERMS).decode()
     terms = _entries(text)
-    for n, path in enumerate(INCLUDE_RE.findall(text), 1):
+    for n, path in enumerate(map(str.strip, INCLUDE_RE.findall(text)), 1):
         more = _entries(head.read(path).decode()) if path in head.tree else []
         if not more:
             raise SystemExit(

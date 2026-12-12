@@ -278,6 +278,24 @@ def test_included_term_list_missing_or_empty_aborts(repos, more):
     assert not (root / ".claude").exists()
 
 
+@pytest.mark.parametrize(
+    "line", [" #include lists/more.txt", "# include lists/more.txt\r"]
+)
+def test_included_term_list_tolerates_spacing(repos, line):
+    dot, _ = repos
+    commit(dot, {sync.TERMS: f"secretco\n{line}\n", "lists/more.txt": "plantedco\n"})
+    assert sync.load_terms(sync.DotfilesHead(dot)) == ["secretco", "plantedco"]
+
+
+@pytest.mark.parametrize("line", ["#include lists/more.txt # note", "#include"])
+def test_malformed_include_line_aborts(repos, line):
+    dot, root = repos
+    commit(dot, {sync.TERMS: f"secretco\n{line}\n", "lists/more.txt": "plantedco\n"})
+    with pytest.raises(SystemExit, match="#include 1 in"):
+        run(root)
+    assert not (root / ".claude").exists()
+
+
 def test_never_sync_refuses_even_when_listed(repos, capsys):
     dot, root = repos
     commit(dot, {"claude/.claude/settings.json": "{}\n"})
