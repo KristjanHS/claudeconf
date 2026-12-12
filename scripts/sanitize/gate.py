@@ -13,6 +13,7 @@ import fnmatch
 import hashlib
 import html
 import io
+import ipaddress
 import json
 import os
 import re
@@ -60,6 +61,11 @@ GITLEAKS_CFG = str(
 OCTET = r"(?:25[0-5]|2[0-4]\d|1?\d?\d)"
 IPV4 = re.compile(rf"(?<![\d.])(?:{OCTET}\.){{3}}{OCTET}(?!\.?\d)")
 IPV4_OK = {"0.0.0.0", "127.0.0.1", "255.255.255.0", "255.255.255.255"}
+# RFC 5737 documentation /24s also pass; a leading-zero form ipaddress rejects stays a hit
+IPV4_DOC = [
+    ipaddress.ip_network(n)
+    for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")
+]
 # optional step label; its module's `history` subcommand ends with a `<name> history: <n> ...` line
 POLICY = "history-policy"
 HISTORY_SUMMARY = re.compile(r"^\S+ history: \d+ ", re.M)
@@ -118,12 +124,19 @@ def term_rules(terms):
     return rules
 
 
+def ipv4_ok(s):
+    try:
+        return s in IPV4_OK or any(ipaddress.ip_address(s) in n for n in IPV4_DOC)
+    except ValueError:
+        return False
+
+
 def text_hits(text, rules):
-    """Rule ids firing on text: denylist terms, home paths, non-trivial IPv4 literals."""
+    """Rule ids firing on text: denylist terms, home paths, non-trivial non-doc IPv4 literals."""
     out = {rid for rid, rx in rules if rx.search(text)}
     if HOME.search(text):
         out.add("path")
-    if any(m.group() not in IPV4_OK for m in IPV4.finditer(text)):
+    if any(not ipv4_ok(m.group()) for m in IPV4.finditer(text)):
         out.add("ipv4")
     return out
 
