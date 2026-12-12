@@ -252,6 +252,32 @@ def test_missing_terms_file_fails_closed(repos, capsys):
     )
 
 
+def test_included_term_list_refuses_by_number(repos, capsys):
+    dot, root = repos
+    commit(
+        dot,
+        {
+            sync.TERMS: "#include lists/more.txt\nsecretco\n",
+            "lists/more.txt": "# more\nother-term\nplantedco\n",
+            "claude/.claude/rules/a.md": "ok\nfrom PlantedCo\n",
+        },
+    )
+    assert run(root) == 1
+    assert not (root / ".claude/rules/a.md").exists()
+    out = capsys.readouterr().out
+    assert "REFUSED .claude/rules/a.md: private term #3, line 2" in out
+    assert "plantedco" not in out.lower()
+
+
+@pytest.mark.parametrize("more", [{}, {"lists/more.txt": "# no terms\n"}])
+def test_included_term_list_missing_or_empty_aborts(repos, more):
+    dot, root = repos
+    commit(dot, {sync.TERMS: "secretco\n#include lists/more.txt\n", **more})
+    with pytest.raises(SystemExit, match="#include 1 in .*missing or empty"):
+        run(root)
+    assert not (root / ".claude").exists()
+
+
 def test_never_sync_refuses_even_when_listed(repos, capsys):
     dot, root = repos
     commit(dot, {"claude/.claude/settings.json": "{}\n"})
