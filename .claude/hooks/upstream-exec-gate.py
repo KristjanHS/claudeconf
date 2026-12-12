@@ -17,7 +17,8 @@ from pathlib import Path
 MARKERS = ("vendor", "third_party", "external", "upstream", "quarantine", "*-src")
 _LITERAL = [re.escape(m) for m in MARKERS if m[0] != "*"]
 _SUFFIX = [re.escape(m[1:]) for m in MARKERS if m[0] == "*"]
-MARKER = rf"({'|'.join(_LITERAL + [rf'[\w.-]+{s}' for s in _SUFFIX])})"
+_ALTS = _LITERAL + [r"[\w.-]+" + s for s in _SUFFIX]
+MARKER = "(" + "|".join(_ALTS) + ")"  # no nested f-string: py3.11
 MARKER_PART = re.compile(MARKER)
 MARKER_WORD = re.compile(rf"(?<![\w.-]){MARKER}(?![\w.-])")
 CODE_MARKER = re.compile(rf"(?:\A|[\s/'\"=:(,]){MARKER}(?:/|['\"])")

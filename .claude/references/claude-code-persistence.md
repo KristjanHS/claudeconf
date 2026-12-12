@@ -25,6 +25,7 @@ from the path-gated `claude-code-persistence` rule. Verified empirically 2026-04
 
 `<cwd-slug>` = `re.sub(r"[^a-zA-Z0-9]", "-", str(cwd))` (the binary's `replace(/[^a-zA-Z0-9]/g,"-")`, read 2026-10-13; `/` and `.` are only the common cases — `_`, `+`, `@`, spaces map too). So `/srv/projects/dotfiles` →
 `-srv-projects-dotfiles`, and a `claude --worktree` cwd `…/.claude/worktrees/wt` → `…--claude-worktrees-wt`.
+**`memory/` is the exception — keyed by the MAIN repo root, not the cwd:** a subdir, `git worktree` or `claude --worktree` session gets its transcripts under its own cwd slug but reads/writes the root slug's `memory/` (probed 2026-12-06; a `git clone` is its own root).
 
 ## Load-bearing facts
 

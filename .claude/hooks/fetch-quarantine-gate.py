@@ -5,7 +5,7 @@ fetch-quarantine-gate — global PreToolUse hook on Bash.
 
 Denies (exit 2) fetching foreign code into a trusted tree (a dir listed in
 ~/.claude/safe-hashes/trusted-dirs.txt, or below one): `git clone`, `git submodule
-add`, `gh repo clone`, a downloader piped into tar/unzip/bsdtar, a downloader saving
+add`, `gh repo clone` (or `fork --clone`), a downloader piped into tar/unzip/bsdtar, a downloader saving
 an archive, `pip download`, `npm pack <spec>`. Foreign code goes to the quarantine
 root instead: `repo-fetch OWNER/REPO SHA` → ~/quarantine/<name>/src.
 
@@ -33,7 +33,7 @@ from pathlib import Path
 SUSPICION = re.compile(r"\b(git|gh|curl|wget|pip[0-9.]*|npm)\b")
 RAW_FETCH = re.compile(
     r"\bgit\b[^\n;&|]*\b(clone|submodule[ \t]+add)\b"
-    r"|\bgh[ \t]+repo[ \t]+clone\b"
+    r"|\bgh[ \t]+repo[ \t]+(clone\b|(fork|create)\b[^\n;&|]*(--clone|[ \t]-[a-z]*c))"
     r"|\bpip[0-9.]*\b[^\n;&|]*\bdownload\b"
     r"|\bnpm\b[^\n;&|]*\bpack\b"
     r"|\b(curl|wget)\b"
@@ -58,6 +58,11 @@ CLONE_OPTS = ("bocju", {
 })  # fmt: skip
 SUBMODULE_OPTS = ("b", {"--branch", "--name", "--reference", "--depth"})
 GH_CLONE_OPTS = ("u", {"--upstream-remote-name"})
+GH_FORK_OPTS = ("", {"--fork-name", "--org", "--remote-name"})
+GH_CREATE_OPTS = ("pdhtglsr", {
+    "--template", "--description", "--homepage", "--team", "--gitignore",
+    "--license", "--source", "--remote",
+})  # fmt: skip
 CURL_OPTS = ("AbcCdDeEFHKmoPQrtTuUwxXyYz", {
     "--output", "--output-dir", "--data", "--header", "--user", "--user-agent",
     "--referer", "--proxy", "--request", "--form", "--cookie", "--cookie-jar",
@@ -122,7 +127,7 @@ def trusted_dirs() -> tuple[list[str], list[str]]:
     """(realpath'd roots, spellings to look for in raw text)."""
     f = Path.home() / ".claude" / "safe-hashes" / "trusted-dirs.txt"
     try:
-        lines = f.read_text(encoding="utf-8").splitlines()
+        lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
     except OSError:
         return [], []
     listed = [ln.strip() for ln in lines if ln.startswith("/")]
@@ -348,13 +353,8 @@ def stage_dests(st: Stage, ctx: Ctx) -> list[tuple[str, str, str]]:
             hits = _clone("git clone", args[1:], cwd, ctx, CLONE_OPTS, URLISH.match)
         elif args[:2] == ["submodule", "add"]:
             hits = _clone("git submodule add", args[2:], cwd, ctx, SUBMODULE_OPTS, URLISH.match)  # fmt: skip
-    elif cmd == "gh" and args[:2] == ["repo", "clone"]:
-        rest = args[2:]
-        rest = rest[: rest.index("--")] if "--" in rest else rest
-        is_src = lambda a: URLISH.match(a) or OWNER_REPO.fullmatch(a)  # noqa: E731
-        hits = _clone(
-            "gh repo clone", rest, cwd, ctx, GH_CLONE_OPTS, is_src, OWNER_REPO
-        )
+    elif cmd == "gh" and args[:1] == ["repo"]:
+        hits = _gh_clone(args[1:], cwd, ctx)
     elif pip_args := _pip_args(cmd, args):
         opts, pos = parse_opts(pip_args, *PIP_OPTS)
         if pos[:1] == ["download"]:
@@ -371,6 +371,41 @@ def stage_dests(st: Stage, ctx: Ctx) -> list[tuple[str, str, str]]:
     elif cmd in DOWNLOADERS:
         hits = _download_dests(cmd, args, st.outs, cwd, ctx)
     return [(w, d, cwd) for w, d in hits]
+
+
+def _gh_clone(args: list[str], cwd: str, ctx: Ctx) -> list:
+    """`gh repo clone`, or `repo fork --clone` (clones into cwd). Words after
+    `--` are git-clone args: cobra drops the `--`, so any of them may be the dest."""
+    sub, rest = (args[0], args[1:]) if args else ("", [])
+    head, tail = rest, []
+    if "--" in rest:
+        head, tail = rest[: rest.index("--")], rest[rest.index("--") + 1 :]
+    spec = {
+        "clone": GH_CLONE_OPTS,
+        "fork": GH_FORK_OPTS,
+        "create": GH_CREATE_OPTS,
+    }.get(sub)
+    if not spec:
+        return []
+    opts, pos = parse_opts(head, *spec)
+    pos += parse_opts(tail, *CLONE_OPTS)[1]
+    what = f"gh repo {sub}"
+    # cobra bools: any value but a ParseBool false (or a parse error) means clone.
+    clones = any(
+        f in ("--clone", "-c") and (v or "").lower() not in ("0", "f", "false")
+        for f, v in opts
+    )
+    if sub == "create":  # `--template T --clone`: the template lands in cwd/NAME
+        return [(what, cwd)] if clones and _has(opts, "--template", "-p") else []
+    if sub == "fork":
+        if not clones:
+            return []
+        srcs = [a for a in pos if URLISH.match(a) or OWNER_REPO.fullmatch(a)][:1]
+        return [(what, cwd)] + [
+            (what, resolve(a, cwd, ctx)) for a in pos if a not in srcs
+        ]
+    is_src = lambda a: URLISH.match(a) or OWNER_REPO.fullmatch(a)  # noqa: E731
+    return _clone(what, pos, cwd, ctx, ("", set()), is_src, OWNER_REPO)
 
 
 def _pip_args(cmd: str, args: list[str]) -> list[str] | None:

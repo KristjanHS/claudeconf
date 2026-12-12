@@ -5,7 +5,7 @@ agent-model-pin-gate — global PreToolUse hook on Agent.
 Blocks (exit 2) an Agent call whose `model` family differs from the `model:` pin in
 the named subagent's definition ($CLAUDE_PROJECT_DIR or cwd /.claude/agents/, then ~/.claude/agents/;
 <name>.md first, else the file whose `name:` matches).
-Families: opus/sonnet/haiku/fable, read from an alias or a full ID (claude-opus-4-8).
+Families: opus/sonnet/haiku/fable/mythos, read from an alias or a full ID (claude-opus-4-8).
 
 No in-band bypass: the cheap read-only tier is `Explore`, not a downshifted pinned agent.
 Fail-open on unexpected errors. Blocks logged to ~/.claude/state/agent-model-pin-blocks.log.
@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 LOG_PATH = Path.home() / ".claude" / "state" / "agent-model-pin-blocks.log"
-FAMILY = re.compile(r"(?<![a-z])(opus|sonnet|haiku|fable)(?![a-z])")
+FAMILY = re.compile(r"(?<![a-z])(opus|sonnet|haiku|fable|mythos)(?![a-z])")
 MODEL_LINE = re.compile(r"^model:[ \t]*[\"']?([^\"'\s#]+)", re.MULTILINE)
 NAME_LINE = re.compile(r"^name:[ \t]*[\"']?([^\"'\s#]+)", re.MULTILINE)
 

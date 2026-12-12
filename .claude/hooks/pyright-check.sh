@@ -83,6 +83,8 @@ fi
 # version-update nag from hook context.
 output=$(cd -- "$top" 2>/dev/null && "$bin" "${args[@]}" "$f" 2>&1 \
   | grep -vE 'new pyright version available|PYRIGHT_PYTHON_FORCE_VERSION')
+# A clean run still prints "0 errors, 0 warnings, 0 informations" — never inject that.
+grep -qE '^0 errors, ' <<<"$output" && exit 0
 if [ -n "$output" ]; then
   jq -n --arg ctx "$output" '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:$ctx}}'
 fi

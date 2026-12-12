@@ -172,14 +172,17 @@ def read_last_turn_context(transcript_path: Path) -> int:
             continue
         if obj.get("type") != "assistant":
             continue
-        usage = (obj.get("message") or {}).get("usage")
-        if not usage:
-            continue
-        return (
-            usage.get("input_tokens", 0)
-            + usage.get("cache_creation_input_tokens", 0)
-            + usage.get("cache_read_input_tokens", 0)
+        usage = (obj.get("message") or {}).get("usage") or {}
+        tokens = sum(
+            usage.get(k) or 0
+            for k in (
+                "input_tokens",
+                "cache_creation_input_tokens",
+                "cache_read_input_tokens",
+            )
         )
+        if tokens > 0:  # else a zero-usage `<synthetic>` turn: look further back
+            return tokens
     return 0
 
 

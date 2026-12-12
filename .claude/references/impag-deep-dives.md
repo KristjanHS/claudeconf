@@ -65,7 +65,7 @@ When the plan schedules ONE full-range review at its final stage and a budget wr
 
 ## Steps 1/3 + Rules — token-efficiency levers (evidence)
 
-2026-07-02 crash-dash qimpag retro: a planning-only pass hit 149k context in 14 min / 30 API calls (~3.26M cumulative cache-read — inflated, and *not* the dominant cost; see the correction at the end of this paragraph).
+2026-07-02 crash-dash qimpag retro: a planning-only pass hit 149k context in 14 min / 30 API calls (~3.26M cumulative cache-read — inflated, and *not* the dominant cost; see the correction at the end of this section).
 The questions round cost only ~8k; the budget went to recon-in-parent and full-doc reads: full Read of the growing multi-stage design doc +14.7k (a later 4.3k `grep -A40` of the same doc proved sufficient), full `roadmap.md` read +4.3k just to pick one item, inline plan-authoring recon +16.3k, and post-commit test recon +17.1k whose only deliverable was a 488-byte roadmap note.
 These drove step 1's scoped plan-load, gate clause (d), and the two late-session/per-stage Rules bullets.
 That tension (`/retro` on a ~142k context adds ~8k more at peak) is resolved as of 2026-07-16 by step 9's budget-deferral: past the 4f zone, retro is owed via project_state's Next-action and runs at the next chained session's small prefix. Step 9 is also capture-gated the same date: only a concrete capture item earns a retro — stage-done/task-count alone never do.

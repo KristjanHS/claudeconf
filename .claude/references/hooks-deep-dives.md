@@ -47,6 +47,10 @@ from `git add` does NOT materialize for a follow-up commit. Plan write-gate test
 rollout command shape (including `cat <<EOF` heredoc messages) BEFORE shipping; debugging a self-blocked
 rollout consumes the budget you saved by deferring the test.
 
+- Same for the built-in rm check: never tack `rm -rf $VAR/…` onto a compound. The scratchpad needs no
+  cleanup; a needed rm uses a literal path in its own call.
+- Probe a gate from a script *file* run by path, never inline/heredoc code that names the tokens it blocks.
+
 ## An advisory band phrased as a ratio reads as a stop
 
 A budget/threshold hook whose message says `~Nk of 130k` anchors as "almost at the wall" no matter how much
