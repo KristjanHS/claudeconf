@@ -13,5 +13,19 @@
     "./.claude/skills/finishing-a-development-branch",
     "./.claude/skills/brutal-honesty-review"
   ],
-  "agents": ["./.claude/agents/code-reviewer.md"]
+  "agents": ["./.claude/agents/code-reviewer.md"],
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/impag-budget-check.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
 }
