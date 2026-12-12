@@ -71,6 +71,10 @@ followed by the 5-hour and 7-day limits. If it stays blank, `jq` or `git` is mis
 
 ## 5. Skills
 
+`mybrain`, `impag`, `qimpag`, `finishing-a-development-branch` and `brutal-honesty-review` also come as a
+[plugin](README.md#install-the-loop-as-a-plugin), with the reviewer and the budget hook. Install that or copy
+them, not both. For the rest:
+
 ```sh
 cp -r .claude/skills/* ~/.claude/skills/
 cp .claude/references/*.md ~/.claude/references/

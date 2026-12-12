@@ -17,8 +17,8 @@ The rest of the config backs that loop. Rules say what good looks like and stay 
 Claude touches a file they apply to. Hooks block destructive commands and flag bloated docs. A budget
 hook tells a long run to wrap up before the context window fills.
 
-It assumes you already use Claude Code. Nothing installs itself, so you copy what you want into
-`~/.claude/` by hand. [docs/system.md](docs/system.md) shows how the pieces connect and the mistakes behind
+It assumes you already use Claude Code. The plan-and-review loop [installs as a plugin](#install-the-loop-as-a-plugin);
+everything else you copy into `~/.claude/` by hand. [docs/system.md](docs/system.md) shows how the pieces connect and the mistakes behind
 each one.
 
 ## Quick start
@@ -40,6 +40,31 @@ Then tell Claude when to call it, with a line in `~/.claude/CLAUDE.md`:
 The file pins `model: opus`; change that line to review with another model.
 [docs/system.md](docs/system.md#review-loop-catch-what-slips-past-the-gates) shows how the loop runs
 here, and [ADOPT.md §7](ADOPT.md#7-rolling-it-out-to-a-team) how to try it with a team.
+
+## Install the loop as a plugin
+
+The `delivery-loop` plugin packages the loop itself. In a Claude Code session:
+
+```
+/plugin marketplace add KristjanHS/claudeconf
+/plugin install delivery-loop@claudeconf
+```
+
+It adds:
+
+- five skills: `/delivery-loop:mybrain` turns an idea into a plan, `/delivery-loop:impag` runs the plan a
+  stage at a time, `/delivery-loop:qimpag` does the same after one round of questions,
+  `/delivery-loop:finishing-a-development-branch` tests and merges the branch, and
+  `/delivery-loop:brutal-honesty-review` critiques code, tests or claims
+- the `delivery-loop:code-reviewer` agent that `impag` sends finished work to
+- the [budget hook](#the-budget-governor), which runs after every tool call in every session, not only during
+  `impag`, and needs `python3`
+
+It adds no rules, settings or memory layout. `impag` keeps its notes on what to do next in Claude Code's own
+project memory folder, `~/.claude/projects/<project>/memory/project_state.md`. If you already copied the
+budget hook into `settings.json`, remove one of the two or its notes can repeat.
+
+To turn it all off, hook included: `/plugin disable delivery-loop@claudeconf`.
 
 ## What's in it
 
@@ -97,7 +122,7 @@ More: [delivery process](docs/delivery-process.md), [guardrails](docs/guardrails
 - Every Bash call runs six hooks (four before, two after). Each took 26–54 ms across four runs of
   [`scripts/time-hooks.sh`](scripts/time-hooks.sh), mostly interpreter startup.
   Internal errors exit 0, except in the destructive-command gate, which blocks a command it can't parse.
-- Setup is manual: 152 lines of hooks config to merge into `settings.json`, and a pytest suite
+- Setup beyond the plugin is manual: 152 lines of hooks config to merge into `settings.json`, and a pytest suite
   to keep up.
 - The bloat check warns when a Markdown write adds slop phrases, thin text or a new audit doc.
   Dense writing that's fine can still trip it. In a project with `docs/spec.md` or `.claude/rules/`

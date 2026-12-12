@@ -3,8 +3,9 @@
 ## What this repo is
 
 claudeconf is configuration for Claude Code: rules, skills, agents, hooks and the scripts that
-support them. Nothing installs itself; you copy the pieces you want into your own setup. See
-[README.md](README.md) for what each piece does.
+support them. The `delivery-loop` plugin installs five skills, an agent and a hook that runs `python3`
+after each tool call; everything else you copy into your own setup. See [README.md](README.md) for what
+each piece does.
 
 ## Supported version
 

@@ -108,7 +108,8 @@ rewrites and manifests stay in a private repo; [ADOPT.md](../ADOPT.md#6-publish-
 ## Skills
 
 A skill's body loads only when you invoke it. The first group keeps context small; the rest are general
-tools I keep around.
+tools I keep around. Five of them also install as the
+[`delivery-loop` plugin](../README.md#install-the-loop-as-a-plugin).
 
 ### Context hygiene
 

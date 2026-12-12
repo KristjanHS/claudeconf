@@ -99,7 +99,8 @@ I don't measure delivery speed or defect rates, and nothing here claims either.
 3. The secret scan in CI, [`gitleaks.yml`](../.github/workflows/gitleaks.yml). A developer's
    machine can't skip this layer.
 
-Nothing installs itself. You copy files and merge `settings.json` by hand.
+The loop [installs as a plugin](../README.md#install-the-loop-as-a-plugin). For the rest, you copy files
+and merge `settings.json` by hand.
 
 ## Limits
 
