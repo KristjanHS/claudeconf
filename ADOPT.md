@@ -127,7 +127,7 @@ Start with one pilot repo and the one or two people working in it. Widen only on
 
 1. **Guard hooks (step 3).** Install `destructive-bash-gate.py` with `ask_paths.py`, then the fetch and
    upstream gates as a set. Smoke-test each one. The published `permissions.deny` list is empty, so write
-   the pilot's own ([guardrails.md](docs/guardrails.md#deny-rules-and-instructions)).
+   the pilot's own ([limits](docs/delivery-process.md#limits)).
 2. **CI secret scan.** Add [`gitleaks.yml`](.github/workflows/gitleaks.yml) to the pilot repo. A local
    skip can't reach it.
 3. **Review loop.** Copy [`code-reviewer.md`](.claude/agents/code-reviewer.md) with the other agent pins
@@ -148,10 +148,10 @@ Each of these can be collected without new tooling. Compare per stage or per tas
 
 | Measure | How to get it | Explained in |
 |---|---|---|
-| Review findings per stage, by severity | Tally Critical, Important and Suggestions from each `code-reviewer` report | [system.md](docs/system.md#review-loop-catch-what-slips-past-the-gates) |
+| Review findings per stage, by severity | Tally Critical, Important and Suggestions from each `code-reviewer` report | [outcomes.md](docs/measurements/outcomes.md#what-reviews-catch) |
 | New checks shown to fail | Share of new tests or gates where the author broke the guarded line and watched the check go red | [`rules/testing.md`](.claude/rules/testing.md), [delivery-process.md](docs/delivery-process.md#the-loop) |
-| Gate blocks, and blocks of valid work | Note each hook refusal as it happens. The bloat gate also logs to `~/.claude/state/docs-bloat-blocks.log` | [guardrails.md](docs/guardrails.md), [hooks README](.claude/hooks/README.md#docs-bloat-gatepy) |
-| CI catches the local hooks missed | Failed `gitleaks.yml` or `tests.yml` runs on a push that passed the local hooks | [guardrails.md](docs/guardrails.md#ci-and-the-test-suite) |
+| Gate blocks, and blocks of valid work | Note each hook refusal as it happens. The bloat gate also logs to `~/.claude/state/docs-bloat-blocks.log` | [delivery-process.md](docs/delivery-process.md#guardrails), [hooks README](.claude/hooks/README.md#docs-bloat-gatepy) |
+| CI catches the local hooks missed | Failed `gitleaks.yml` or `tests.yml` runs on a push that passed the local hooks | [delivery-process.md](docs/delivery-process.md#guardrails) |
 | Hook overhead per Bash call | `scripts/time-hooks.sh` from a clone of this repo, on each machine | [README](README.md#costs-and-limits) |
 | Runs that reached the budget hard stop | Share of plan runs where the governor's `WRAP UP` note fired | [README](README.md#the-budget-governor) |
 | Context cost per request | Cache-read to cache-write ratio and startup floor from `~/.claude/projects/<project>/*.jsonl`, deduped by request id | [context-cost-model.md](docs/measurements/context-cost-model.md#reproducing-this), [usage-double-counting-trap.md](docs/measurements/usage-double-counting-trap.md) |

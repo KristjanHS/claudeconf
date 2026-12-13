@@ -1,31 +1,14 @@
 # The trap: summing usage records inflates token totals about 3.4x
 
-If you add up the `usage` objects in a Claude Code transcript record by record, you overcount. In the
-session where I caught it, 173 assistant records were 51 real API calls. That's a factor of about 3.4
-on both call count and tokens.
+Claude Code writes one transcript record per content block (thinking, text, each tool call), and every record
+repeats the whole request's `usage`. In the session where I caught it, 173 records were 51 API calls.
 
-## Why
+Count each `requestId` once, falling back to `message.id`. The factor is the average number of blocks per
+call, so yours will differ.
 
-Claude Code writes one JSONL record per content block: one for thinking, one for text, one for each
-tool call. Every one of those records carries a full copy of the same `usage` object from the API
-response. One API call that thinks, writes a sentence and calls two tools becomes four records with
-four identical usage objects.
+Only `usage` is repeated. The content itself is split across the records, so don't dedupe that.
 
-The factor isn't a constant. It's the average number of content blocks per call, so it moves with
-how your sessions run. Mine was about 3.4 in that session.
-
-## The fix
-
-Dedupe by `requestId`, falling back to `message.id` when it's missing, and count each request's usage
-once.
-
-## The opposite trap
-
-The block content is split across those records and isn't duplicated, so summing content lengths per
-record is correct. Only `usage` is copied. If you dedupe content the same way you dedupe usage, you
-undercount the content instead.
-
-## Check it yourself
+## Check your own
 
 Run this on any transcript under `~/.claude/projects/<project>/`:
 
@@ -52,10 +35,4 @@ for line in open(sys.argv[1]):
 print(f"records={records} calls={len(seen)} inflation={naive / max(deduped, 1):.2f}x")
 ```
 
-If `records` equals `calls`, the trap doesn't apply to your transcripts. If `records` is larger,
-anything that sums usage per record overstates your spend by the printed factor.
-
-## Why it matters
-
-Every share and ratio in [context-cost-model.md](context-cost-model.md) depends on this step. Any
-cost tool that reads these transcripts is worth checking the same way.
+If `records` equals `calls`, your transcripts are fine. Try the same check on any cost tool that reads them.

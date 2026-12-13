@@ -7,7 +7,7 @@ How I keep coding-agent output trustworthy: the rules, hooks, gates and review l
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/KristjanHS/claudeconf/badge)](https://scorecard.dev/viewer/?uri=github.com/KristjanHS/claudeconf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-[System](docs/system.md) · [Catalog](docs/catalog.md) · [Adopt](ADOPT.md) · [Changelog](CHANGELOG.md)
+[Delivery process](docs/delivery-process.md) · [Catalog](docs/catalog.md) · [Adopt](ADOPT.md) · [Changelog](CHANGELOG.md)
 
 Every change I make with a coding agent passes a second agent's review before it ships. A `code-reviewer`
 agent reads the finished diff in a fresh context, without the reasoning that produced it, and asks for
@@ -18,8 +18,7 @@ Claude touches a file they apply to. Hooks block destructive commands and flag b
 hook tells a long run to wrap up before the context window fills.
 
 It assumes you already use Claude Code. The plan-and-review loop [installs as a plugin](#install-the-loop-as-a-plugin);
-everything else you copy into `~/.claude/` by hand. [docs/system.md](docs/system.md) shows how the pieces connect and the mistakes behind
-each one.
+everything else you copy into `~/.claude/` by hand. The [delivery process](docs/delivery-process.md) shows how the pieces connect.
 
 ## Quick start
 
@@ -38,7 +37,7 @@ Then tell Claude when to call it, with a line in `~/.claude/CLAUDE.md`:
 ```
 
 The file pins `model: opus`; change that line to review with another model.
-[docs/system.md](docs/system.md#review-loop-catch-what-slips-past-the-gates) shows how the loop runs
+[The delivery process](docs/delivery-process.md#the-loop) shows how the loop runs
 here, and [ADOPT.md §7](ADOPT.md#7-rolling-it-out-to-a-team) how to try it with a team.
 
 ## Install the loop as a plugin
@@ -115,7 +114,7 @@ history of this repo and the three projects built with it; I don't measure deliv
 | Agent commits later reverted, per repo | 0–1% | [outcomes](docs/measurements/outcomes.md) |
 | Agent commits that fix a review finding, per repo | 1–17% | [outcomes](docs/measurements/outcomes.md) |
 
-More: [delivery process](docs/delivery-process.md), [guardrails](docs/guardrails.md), [measurements](docs/measurements/README.md), an [AI code-debt taxonomy](docs/ai-debt/README.md) and [what didn't work](docs/what-didnt-work.md).
+More: [delivery process](docs/delivery-process.md), [measurements](docs/measurements/README.md), an [AI code-debt taxonomy](docs/ai-debt/README.md) and [what didn't work](docs/what-didnt-work.md).
 
 ## Costs and limits
 
@@ -190,7 +189,7 @@ statusline GIF. Checking the output is the job of the gates and the reviewer age
 **How it is checked.** Each stage's commits go to a fresh reviewer that reads the diff but not the
 reasoning behind it, a setup picked from a
 [benchmark](.claude/references/subagent-dispatch.md#code-review-dispatch--evidence). Review caught both
-bugs above, and [docs/system.md](docs/system.md) walks through that loop. A new check ships with a red
+bugs above, and the [delivery process](docs/delivery-process.md#the-loop) walks through that loop. A new check ships with a red
 demo: the line it guards is broken on purpose, and the check has to fail before it counts
 ([delivery process](docs/delivery-process.md)). The git hooks in [`hooks/`](hooks/) scan for secrets
 and private paths at commit and push, and CI re-runs `make test` and gitleaks on the server ([Tests](#tests)).

@@ -2,7 +2,7 @@
 """Prints outcome figures from git history: python3 scripts/outcome_stats.py [REV]
 
 Default: this repo's agent-commit shares, the claudeconf column of docs/measurements/outcomes.md.
-`--reviews REPO [UNTIL]`: review verdict shares of REPO's history, docs/measurements/README.md.
+`--reviews REPO [UNTIL]`: review verdict shares of REPO's history, the same page.
 
 An agent commit is a non-merge commit with a `Co-Authored-By: Claude` trailer. Figures are ratios
 only: no commit counts, sizes or dates leave this script.

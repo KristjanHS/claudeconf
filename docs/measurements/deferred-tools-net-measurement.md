@@ -1,38 +1,16 @@
-# Deferred tool schemas: does the saving survive the cache penalty?
+# Deferred tool schemas save more than they cost
 
-Claude Code can defer tool schemas, so rarely used tools stay out of the context until the agent fetches
-them with `ToolSearch`. That lowers the startup floor on every call. But a fetch changes the prompt
-prefix and can force a cold cache re-write, and I wanted to know which side wins.
+Claude Code can leave rarely used tools out of the context until the agent fetches them with `ToolSearch`. Every
+call gets cheaper, but a fetch can force a full cache re-write. **In my sessions the saving was at least about
+6 times the cost**, because only 12.7% of sessions ever fetched a tool.
 
-**Result: in my sessions, deferral wins by at least about 6 times** at the central schema-size
-estimate. It wins because only 12.7% of sessions
-ever fetch a deferred tool.
-
-## Method
-
-- Corpus: the top-level transcripts of sessions across all my projects. Sub-agent transcripts excluded.
-- A firing counts only when `ToolSearch` appears as an assistant tool-call block. String matching
-  overcounts by about 1.8x, because the harness's own reminder text mentions the tool.
-- Cost of a firing, measured: the cache-write tokens on the assistant turn right after the fetch. I
-  use that raw spike as the cost. It's an upper bound, because part of it is the write that turn
-  would have made anyway.
-- Saving from deferral, estimated: the schema footprint `F` can't be read from a transcript. The fetch
-  result is only a reference; the schema text never appears. I used `F` of about 5,000 tokens (about
-  20 deferred tools at about 250 tokens each), with 2,000 to 8,000 as the range.
-- Price multipliers from [context-cost-model.md](context-cost-model.md): cache write 1.25x, cache
-  read 0.1x.
+Keep deferral on. If you know a session will need a deferred tool, fetch it in the first turn, while there is
+little cache to re-write.
 
 ## Numbers
 
-| Metric | Value |
-|---|---|
-| Sessions with at least one real `ToolSearch` | 12.7% |
-| Of those, fired mid-session (early means fewer than 5 assistant turns) | 88% |
-| Mean API calls per session | 84 |
-| Cache write on the turn after a firing: median / mean | 56,761 / 59,294 tokens |
-
-Per session, deferral saves `F x (1.25 + 0.1 x later calls)`, which is about 9.6 x `F` at 84 calls. The
-cost is at most the mean spike per firing times the share of sessions that fire.
+A fetch was followed by a median cache write of 56,761 tokens, and 88% of the sessions that fetched did so
+mid-session. The saving depends on how big the deferred schemas are:
 
 | Schema footprint `F` | Benefit to cost, at least |
 |---|---|
@@ -40,38 +18,17 @@ cost is at most the mean spike per firing times the share of sessions that fire.
 | 5,000 tokens (central) | ~6x |
 | 8,000 tokens | ~10x |
 
-At the central estimate the net saving is at least about 40k tokens per session.
-
-## What would flip it
-
-- **Schema footprint.** Break-even is `F` of about 800 tokens. For 20 tools that means about 40 tokens
-  per schema, which isn't plausible.
-- **Firing rate.** Break-even is about 80% of sessions firing. Mine is about 13%. This sensitivity is
-  worth watching, because a workload that leans on deferred tools in most sessions could flip.
-
-## What to do with it
-
-Keep deferral on. The timing of the fetch is the lever. Nearly all the cost sits in the
-sessions that fired mid-session, with a large prefix to re-write. The sessions that fired early paid
-almost nothing. So if a session will need a deferred tool, fetch it in the first turn.
+It would flip if the schemas totalled under about 800 tokens, or if about 80% of sessions fetched a tool.
 
 ## Caveats
 
-- The benefit side rests on a footprint I estimated and didn't measure, which is why the sensitivity
-  table is there.
-- The cost side is overstated. It's the raw spike with no baseline subtracted, and some of the spikes
-  are 5-minute cache expiries that happened to follow a fetch and weren't caused by it.
-- The cost side counts raw re-written tokens, while the benefit side is price-weighted. Weighting the
-  cost at 1.15x narrows the margin to a bit over 5x. The sign doesn't change.
-- These are one developer's sessions, and the firing rate is a property of my tool mix.
+- The saving rests on a footprint I estimated and didn't measure; transcripts don't contain the schemas.
+- The cost is the whole cache write after a fetch, some of which would have happened anyway. Pricing that write
+  at its cache premium narrows the central margin to a bit over 5x.
+- One developer's sessions, with sub-agents left out.
 
-## Check it yourself
+## Check your own
 
-1. Dedupe usage records by request id first: [usage-double-counting-trap.md](usage-double-counting-trap.md).
-2. Find assistant tool-call blocks named `ToolSearch`. Don't grep the raw text.
-3. For each, take `cache_creation_input_tokens` on the next assistant call. Subtracting the session's
-   median value of that field gives a tighter cost; the raw value is an upper bound.
-4. Compare `firings x mean spike` with `F x (1.25 x sessions + 0.1 x (calls - sessions))` for your own
-   estimate of `F`.
-
-The script I used is in my private config and isn't published.
+[Dedupe by request](usage-double-counting-trap.md), then find tool-call blocks named `ToolSearch`. Searching the raw
+text overcounts by about 1.8x. Compare the average `cache_creation_input_tokens` on the next call, times the
+number of fetches, with `F x (1.25 x sessions + 0.1 x (calls - sessions))`.

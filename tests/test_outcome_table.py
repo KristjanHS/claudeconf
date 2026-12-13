@@ -4,8 +4,8 @@ The claudeconf column equals `scripts/outcome_stats.py` over the history before 
 (HEAD while the page has uncommitted edits), so unrelated commits never stale it. Each other column
 equals that project's README outcome row when the project is checked out beside this repo (skipped
 otherwise). The summary sentence states each row's lowest-to-highest range, which the README cost
-table copies (`test_readme_cost_figures.py`). The review table in docs/measurements/README.md equals
-`outcome_stats.py --reviews` over each column's checkout up to that page's last commit.
+table copies (`test_readme_cost_figures.py`). The page's review table equals
+`outcome_stats.py --reviews` over each column's checkout up to the page's last commit.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ STATS = "scripts/outcome_stats.py"
 PROJECTS = ("crash-dash", "my-vector", "transcribe-offline")
 REVERTED = "Agent commits later reverted"
 REVIEW_FIX = "Agent commits that fix a review finding"
-REVIEWS_PAGE = "docs/measurements/README.md"
+VERDICT = "Review verdict"
 # WITHOUT_COLUMN: the page says these have no review data
 REVIEW_COLUMNS = ("crash-dash (private history)", "my-vector")
 WITHOUT_COLUMN = ("crash-dash", "transcribe-offline")
@@ -42,10 +42,12 @@ def page_text() -> str:
     return (REPO_ROOT / PAGE).read_text(encoding="utf-8")
 
 
-def page_table(text: str) -> dict[str, dict[str, str]]:
+def page_table(text: str, first: str = "Outcome") -> dict[str, dict[str, str]]:
+    """The table whose first header cell is `first`."""
+    block = text.split(f"| {first} |", 1)[1].split("\n\n", 1)[0]
     lines = [
         ln
-        for ln in text.splitlines()
+        for ln in f"| {first} |{block}".splitlines()
         if ln.startswith("|") and not ln.startswith("|---")
     ]
     cells = [[c.strip() for c in ln.strip("|").split("|")] for ln in lines]
@@ -119,25 +121,25 @@ def review_stats(checkout: str) -> dict[str, str]:
     repo = REPO_ROOT.parent / checkout
     if not (repo / ".git").exists():
         pytest.skip(f"{checkout} is not checked out beside this repo")
-    edited = run("git", "status", "--porcelain", "--", REVIEWS_PAGE)
+    edited = run("git", "status", "--porcelain", "--", PAGE)
     until = (
         []
         if edited
-        else [run("git", "log", "-1", "--format=%cI", "--", REVIEWS_PAGE).strip()]
+        else [run("git", "log", "-1", "--format=%cI", "--", PAGE).strip()]
     )
     out = run(sys.executable, "-I", STATS, "--reviews", str(repo), *until)
     return dict(line.split(": ", 1) for line in out.splitlines())
 
 
 def test_review_table_has_one_column_per_pinned_history() -> None:
-    table = page_table((REPO_ROOT / REVIEWS_PAGE).read_text(encoding="utf-8"))
+    table = page_table(page_text(), VERDICT)
     assert all(list(cols) == list(REVIEW_COLUMNS) for cols in table.values())
 
 
 @pytest.mark.parametrize("column", REVIEW_COLUMNS)
 def test_review_column_matches_its_history(column: str) -> None:
     want = review_stats(review_checkout(column))
-    table = page_table((REPO_ROOT / REVIEWS_PAGE).read_text(encoding="utf-8"))
+    table = page_table(page_text(), VERDICT)
     assert {label: cols[column] for label, cols in table.items()} == want
 
 
