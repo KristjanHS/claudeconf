@@ -9,6 +9,18 @@ How I keep coding-agent output trustworthy: the rules, hooks, gates and review l
 
 [Delivery process](docs/delivery-process.md) · [Catalog](docs/catalog.md) · [Adopt](ADOPT.md) · [Changelog](CHANGELOG.md)
 
+```
+  plan ──► execute ──► independent review ──► gates ──► commit
+    ▲                                                     │
+    └──────────── what the session learned ◄──────────────┘
+```
+
+Work starts from a written plan, cut into stages that each end in a commit. Critical and Important review
+findings are fixed before a stage counts as done. The gates run every time; the agent doesn't get to choose.
+Full write-up: [A safe, repeatable way to deliver with coding agents](https://kristjanhs.github.io/notes/delivery-process/)
+
+**▶ Talk:** [If I don't read the code my agents write, what makes it trustworthy?](https://kristjanhs.github.io/talks/agentic-delivery-meetup/) (22 slides)
+
 Every change I make with a coding agent passes a second agent's review before it ships. A `code-reviewer`
 agent reads the finished diff in a fresh context, without the reasoning that produced it, and asks for
 proof that each new check can fail. Agents do the typing; I decide how it is checked.

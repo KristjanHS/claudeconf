@@ -4,6 +4,8 @@ Agent output can look done when it isn't. Code passes the tests the agent wrote 
 reports green because it can't fail. In the loop I run, a fresh agent reviews each finished stage, and a
 new check counts only after it has been seen to fail.
 
+**▶ Talk:** [If I don't read the code my agents write, what makes it trustworthy?](https://kristjanhs.github.io/talks/agentic-delivery-meetup/) (22 slides)
+
 ## The loop
 
 ```
