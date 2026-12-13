@@ -27,7 +27,7 @@ PROJECTS = ("crash-dash", "my-vector", "transcribe-offline")
 REVERTED = "Agent commits later reverted"
 REVIEW_FIX = "Agent commits that fix a review finding"
 VERDICT = "Review verdict"
-# WITHOUT_COLUMN: the page says these have no review data
+# WITHOUT_COLUMN: repos whose public history yields no review data, so the page gives them no column
 REVIEW_COLUMNS = ("crash-dash (private history)", "my-vector")
 WITHOUT_COLUMN = ("crash-dash", "transcribe-offline")
 

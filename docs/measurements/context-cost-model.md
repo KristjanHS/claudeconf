@@ -1,7 +1,7 @@
 # What a Claude Code session actually costs
 
 I thought cache reads dominated my bill and that shorter replies would cut it. My usage records said
-otherwise. These are one developer's sessions on one project, so expect your shares to differ.
+otherwise. This is one developer on one project, so expect your shares to differ.
 
 ## The bill is three near-equal thirds
 
@@ -24,10 +24,10 @@ session pays about a twentieth, plus the sub-agent's own bill.
 
 | Lever | Upside | Why |
 |---|---|---|
-| Batch independent tool calls into one request | ~16% of the bill | 84% of requests that used a tool used only one, and each request re-reads the context |
-| Load skills and tool schemas in the first turn | up to 6.5% | Loading them later can force a full cache re-write |
+| Batch independent tool calls into one request | ~16% of the bill | 84% of requests that used a tool used only one, and each request re-reads the context. Assumes just over a third of those can merge |
+| Load skills and tool schemas in the first turn | up to 6.5% | Loading them later can force a full cache re-write. The 6.5% is all such re-writes, idle ones included |
 | Cut 10k tokens from the startup prompt | 4.5% | It is re-read on every call |
-| Answer the agent's questions early | ~1.6% | The cache expires after 5 minutes, and a small context is cheap to re-write |
+| Have the agent ask its questions up front | ~1.6% | The cache expires after 5 idle minutes, and a small context is cheap to re-write |
 | Shorten the assistant's replies | at most 2.4% | |
 
 I projected the lever sizes; I didn't test them.

@@ -2,7 +2,7 @@
 
 Claude Code can leave rarely used tools out of the context until the agent fetches them with `ToolSearch`. Every
 call gets cheaper, but a fetch can force a full cache re-write. **In my sessions the saving was at least about
-6 times the cost**, because only 12.7% of sessions ever fetched a tool.
+6 times the cost**, at my middle estimate of schema size, because only 12.7% of sessions ever fetched a tool.
 
 Keep deferral on. If you know a session will need a deferred tool, fetch it in the first turn, while there is
 little cache to re-write.

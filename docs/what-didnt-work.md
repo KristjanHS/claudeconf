@@ -10,7 +10,7 @@ the reviewer decides whether the suite covers what it claims.
 
 ## An ignore file the tool never read
 
-I kept secrets out of Claude's reads with a `.claudeignore` file. Claude Code
+I tried to keep secrets out of Claude's reads with a `.claudeignore` file. Claude Code
 [never implemented it](https://github.com/anthropics/claude-code/issues/4160), so it did nothing. The same
 patterns work as `Read(...)` rules under `permissions.deny`.
 
@@ -22,7 +22,7 @@ doesn't control: a diff, or my own terminal.
 ## The bundled multi-agent review
 
 Claude Code's `/code-review` found no more than one fresh reviewer agent and used about 14x the tokens
-([benchmark](../.claude/references/subagent-dispatch.md#code-review-dispatch--evidence)). I use the single reviewer.
+([benchmark](../.claude/references/subagent-dispatch.md#code-review-dispatch--evidence)). I use the single reviewer. It was one benchmark, on my own changes.
 
 ## Trusting a written rule to hold
 

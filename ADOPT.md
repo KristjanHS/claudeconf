@@ -158,7 +158,7 @@ Each of these can be collected without new tooling. Compare per stage or per tas
 
 ### What not to conclude from a first week
 
-- No blocks doesn't mean nothing was risky. Python hooks other than the destructive gate exit 0 on an
+- No blocks doesn't mean nothing was risky. Python hooks exit 0 on an
   internal error, so re-run the smoke tests before trusting a quiet log.
 - Fewer review findings can mean smaller changes or a weaker review, not better code.
 - Nothing here measures speed or defect rates ([delivery-process.md](docs/delivery-process.md#what-is-measured)).

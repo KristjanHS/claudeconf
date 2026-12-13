@@ -35,4 +35,4 @@ for line in open(sys.argv[1]):
 print(f"records={records} calls={len(seen)} inflation={naive / max(deduped, 1):.2f}x")
 ```
 
-If `records` equals `calls`, your transcripts are fine. Try the same check on any cost tool that reads them.
+If `records` equals `calls`, your transcripts are fine.

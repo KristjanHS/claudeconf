@@ -1,8 +1,8 @@
 # A safe, repeatable way to deliver with coding agents
 
 Agent output can look done when it isn't. Code passes the tests the agent wrote for itself, or a check
-reports green because it can't fail. In the loop I run, someone other than the author checks each step,
-and a new check counts only after it has been seen to fail.
+reports green because it can't fail. In the loop I run, a fresh agent reviews each finished stage, and a
+new check counts only after it has been seen to fail.
 
 ## The loop
 
@@ -18,11 +18,11 @@ and a new check counts only after it has been seen to fail.
 3. **Review.** The full test suite runs, then a [fresh reviewer](../.claude/agents/code-reviewer.md) gets the
    plan and the commits but none of the author's reasoning. Critical and Important findings are fixed before
    the stage counts as done.
-4. **Gates.** Hooks, git hooks and CI run whatever the agent intended.
+4. **Gates.** Claude Code hooks, git hooks and CI run every time. The agent doesn't get to choose.
 5. **Commit.** A rejected commit means fixing the cause. Past 200k tokens of context, a
    [hook](../.claude/hooks/impag-budget-check.py) tells the run to wrap up.
 
-The "seen to fail" rule came from a leak scanner of mine that printed "no leakage" and exited 0 when git
+Here is why a check has to be seen to fail: a leak scanner of mine printed "no leakage" and exited 0 when git
 itself had failed ([fix](https://github.com/KristjanHS/claudeconf/commit/2ad3e5a)).
 
 ## What review caught
@@ -42,7 +42,8 @@ itself had failed ([fix](https://github.com/KristjanHS/claudeconf/commit/2ad3e5a
 | Risk | What stops it |
 |---|---|
 | `rm -rf` on root or home, downloads piped to a shell | [Hook](../.claude/hooks/destructive-bash-gate.py), no bypass |
-| Outside code fetched into a trusted folder, or run unreviewed | [Fetch](../.claude/hooks/fetch-quarantine-gate.py) and [run](../.claude/hooks/upstream-exec-gate.py) hooks, no bypass. You list the trusted folders first |
+| Outside code fetched into a trusted folder | [Hook](../.claude/hooks/fetch-quarantine-gate.py), no bypass, once you list your trusted folders |
+| Vendored code run outside its reviewed entry point | [Hook](../.claude/hooks/upstream-exec-gate.py), no bypass |
 | Docker, browser or network tests in the default suite | [Hook](../.claude/hooks/external-process-test-gate.py), can be overridden |
 | Lint findings growing | [Hook](../.claude/hooks/ruff-check.sh) against a committed baseline |
 | Secrets in a commit | [Git hooks](../hooks/pre-commit), then [CI](../.github/workflows/gitleaks.yml), where a local skip can't reach |
@@ -70,5 +71,4 @@ I don't measure delivery speed or defect rates.
 
 - One person, personal projects, Claude Code only. I haven't run it with a team or compared before and after.
 - The published deny list is empty, so you write your own.
-- If a Python hook crashes, it lets the call through. The destructive-command hook is the exception: it blocks
-  a risky-looking command it can't parse.
+- If a Python hook crashes, it lets the call through.

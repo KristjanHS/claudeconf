@@ -120,7 +120,8 @@ More: [delivery process](docs/delivery-process.md), [measurements](docs/measurem
 
 - Every Bash call runs six hooks (four before, two after). Each took 26–54 ms across four runs of
   [`scripts/time-hooks.sh`](scripts/time-hooks.sh), mostly interpreter startup.
-  Internal errors exit 0, except in the destructive-command gate, which blocks a command it can't parse.
+  A Python hook that crashes lets the call through. The destructive-command gate does block a risky-looking
+  command it can't parse.
 - Setup beyond the plugin is manual: 152 lines of hooks config to merge into `settings.json`, and a pytest suite
   to keep up.
 - The bloat check warns when a Markdown write adds slop phrases, thin text or a new audit doc.

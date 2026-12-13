@@ -33,4 +33,5 @@ An agent commit is a non-merge commit with a `Co-Authored-By: Claude` trailer.
   `node scripts/outcome-stats.mjs` in crash-dash.
 - Second table: `python3 scripts/outcome_stats.py --reviews <repo checkout>`.
 
-`make test` checks both tables against the git histories it can find.
+`make test` checks the claudeconf column and the second table against git history, and the other columns against
+each project's README.
