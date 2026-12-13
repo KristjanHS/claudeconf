@@ -65,7 +65,8 @@ def tsproj(tmp_path):
     if not (census.CACHE_ROOT / f"tools-{census.lock_hash()}" / ".ok").exists():
         pytest.skip("tool cache not provisioned")
     (tmp_path / "tsconfig.json").write_text(
-        '{"compilerOptions":{"strict":true,"target":"es2022"},"include":["*.ts"]}\n'
+        # es5 lib only: the default DOM lib costs ~1.5 s of type-checking per tsm-ls run
+        '{"compilerOptions":{"strict":true,"target":"es2022","lib":["es5"],"types":[]},"include":["*.ts"]}\n'
     )
     src = (
         "export function area(w: number, h: number): number {\n  return w * h + 1;\n}\n"

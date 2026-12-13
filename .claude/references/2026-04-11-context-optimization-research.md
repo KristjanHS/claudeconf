@@ -55,6 +55,14 @@ Full analysis: `~/projects/dotfiles/docs/research_results/context-cost-model.md`
 - **The startup floor** (median 31,711 tok) is re-read every call = ~14% of the bill; trimming 10k saves ~4.5%.
 - **Measurement trap**: `message.usage` is duplicated onto every content-block record — dedupe by `requestId` or over-count ~3.4× (see `claude-code-persistence.md`).
 
+### Bash output growth (measured 2026-12)
+
+- **The model's Bash habits can shift overnight with nothing changed locally.** Same client version, model and effort, two days apart: command length 444 → 1033 chars, Bash calls per message 1.01 → 1.35, output per call 1.7k → 4.9k chars, context growth per session ~92k → ~150k tokens. Pinning the older client did not bring the old behaviour back, so don't downgrade for this; a server-side change is the likely cause, not a proven one. The auto-mode prompt text about reading files "with cat, head, or sed -n" is not it: it was already present before the shift, at 509 chars per command against 1079 after.
+- **Where it goes**: calls that chain six or more print commands (9% → 38% of Bash calls) and long inline scripts (text per API call up ~7×). "Keep each command bounded" misses both; the budget has to cover the whole call: ~4k chars in total, print the answer rather than the rows, save a script that is needed twice.
+- **Enforced lever**: `"bashOutputMaxChars": 10000` in `settings.json` (default 30000). Longer output goes to a file and only a short preview enters context. The model may trim to just under the cap (`head -c 9500`), so the cap complements the budget rule and does not replace it.
+- **Judge any fix on growth per session, not per call**: splitting the same output over more calls lowers the per-call number and saves nothing.
+- **Before blaming a release**: compare sessions with the same model and effort across versions and days, then check whether your own config commits fall inside the window where the numbers moved.
+
 ## Stow symlinks double-load CLAUDE.md as `nested_memory` (fixed 2026-07-09)
 
 Touching any file under a stow package that contains `.claude/CLAUDE.md` makes Claude Code attach a **second copy** of that file (~3.8k tok) on top of the one already in the system prompt. Memory loading (`nee()`) realpath-dedupes *within* a discovery pass but not *across* passes: the User copy (`~/.claude/CLAUDE.md`) and the nested Project copy (`<repo>/claude/.claude/CLAUDE.md`) travel different channels and share no dedupe set.

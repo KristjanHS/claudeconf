@@ -205,7 +205,7 @@ def test_py_env_build_waits_on_a_concurrent_builder(tmp_path, monkeypatch):
         fcntl.flock(held, fcntl.LOCK_EX)
         t = threading.Thread(target=census.build_py_env, args=(tmp_path,))
         t.start()
-        t.join(2)
+        t.join(0.5)  # an unlocked build takes ~0.06 s
         assert t.is_alive() and not env.exists()
     t.join(120)
     assert (env / ".ok").exists()
