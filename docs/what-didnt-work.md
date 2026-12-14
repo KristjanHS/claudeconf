@@ -10,39 +10,42 @@ the reviewer decides whether the suite covers what it claims.
 
 ## An ignore file the tool never read
 
-I tried to keep secrets out of Claude's reads with a `.claudeignore` file. Claude Code
-[never implemented it](https://github.com/anthropics/claude-code/issues/4160), so it did nothing. The same
-patterns work as `Read(...)` rules under `permissions.deny`.
+I tried to keep secrets out of Claude's reads with a `.claudeignore` file, which Claude Code doesn't read. The
+[request for it](https://github.com/anthropics/claude-code/issues/4160) is closed as completed, but the name
+[wasn't in the program](../.claude/references/2026-04-11-context-optimization-research.md) when I checked. The same patterns work as `Read(...)` rules under `permissions.deny`.
 
 ## Believing the tool that said an edit landed
 
-One editor's agent reported success on files it had left untouched on disk. I check with something the agent
+One editor's agent reported success on files it had never changed. I check with something the agent
 doesn't control: a diff, or my own terminal.
 
 ## The bundled multi-agent review
 
-Claude Code's `/code-review` found no more than one fresh reviewer agent and used about 14x the tokens
-([benchmark](../.claude/references/subagent-dispatch.md#code-review-dispatch--evidence)). I use the single reviewer. It was one benchmark, on my own changes.
+On one small change with two planted bugs, Claude Code's `/code-review` and one fresh reviewer agent found the
+same one. `/code-review` used about 14x the tokens
+([note](../.claude/references/subagent-dispatch.md#code-review-dispatch--evidence)), so I use the single reviewer.
 
 ## Trusting a written rule to hold
 
-A banned-word list worked reliably only after the same list became a test, and after I broke that test on
+A banned-word list worked reliably only after it became a test, and after I broke that test on
 purpose to see it go red. Anything that must hold gets a test or a hook.
 
-## A three-line limit on comments
+## Asking for short comments
 
-Three lines read as permission, and the text grew to fill them. The [limit](../.claude/rules/prose-budget.md) is now two.
+My first rules asked for one-line comments but set no hard limit, and the text kept growing. The
+[rule](../.claude/rules/prose-budget.md) now caps each one at two lines. I haven't measured whether that holds.
 
 ## Blocking on writing style
 
-My first [docs hook](../.claude/hooks/docs-bloat-gate.py) blocked slop words and thin text, and good dense writing
-got blocked too. Style checks now only warn.
+My first [docs hook](../.claude/hooks/docs-bloat-gate.py) blocked slop words and thin text. One
+banned word rejected a whole file, so the agent wrote it all again. Style checks now only warn, and I don't
+know how often Claude acts on a warning.
 
 ## A health check that checked the config
 
-It confirmed that hook files existed. What breaks is a hook that runs and silently does nothing, so I removed the check.
+It confirmed that hook files existed. What breaks is a hook that runs and silently does nothing, so I
+removed it. A [test that runs the hook](../tests/test_impag_budget_check.py) and reads its output can catch that.
 
 ## Still open
 
-- I haven't measured whether a rule that loads on demand is followed better than the same line in `CLAUDE.md`.
-- I don't know how often Claude acts on a warning.
+I haven't measured whether a rule that loads on demand is followed better than the same line in `CLAUDE.md`.

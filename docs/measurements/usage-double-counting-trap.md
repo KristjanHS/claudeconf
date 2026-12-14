@@ -1,16 +1,16 @@
-# The trap: summing usage records inflates token totals about 3.4x
+# The trap: summing usage records inflated token totals about 3.4x in one session
 
-Claude Code writes one transcript record per content block (thinking, text, each tool call), and every record
-repeats the whole request's `usage`. In the session where I caught it, 173 records were 51 API calls.
+This is about totals you add up yourself from Claude Code's transcripts, not your invoice.
 
-Count each `requestId` once, falling back to `message.id`. The factor is the average number of blocks per
-call, so yours will differ.
+Claude Code writes one record per content block (thinking, text, each tool call), and each repeats the whole
+request's `usage`. In that session, 173 records were 51 API calls.
 
-Only `usage` is repeated. The content itself is split across the records, so don't dedupe that.
+Count each `requestId` once, falling back to `message.id`. The factor is roughly the number of blocks per call,
+so yours will differ. Don't dedupe the content: it is split across the records, not repeated.
 
 ## Check your own
 
-Run this on any transcript under `~/.claude/projects/<project>/`:
+Run this on a transcript from `~/.claude/projects/<project>/`. It compares input and cache tokens, not output:
 
 ```python
 import json, sys
@@ -35,4 +35,4 @@ for line in open(sys.argv[1]):
 print(f"records={records} calls={len(seen)} inflation={naive / max(deduped, 1):.2f}x")
 ```
 
-If `records` equals `calls`, your transcripts are fine.
+If `records` equals `calls`, a plain sum is safe.

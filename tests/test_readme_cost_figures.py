@@ -34,20 +34,21 @@ EXPECTED = [
     ),
     (
         "Summing usage per record instead of per request",
-        "inflates totals ~3.4x",
+        "inflated one session's totals ~3.4x",
         "docs/measurements/usage-double-counting-trap.md",
-        ("summing usage records inflates token totals about 3.4x",),
+        ("summing usage records inflated token totals about 3.4x in one session",),
     ),
     (
         "Deferred tool schemas: saving vs cache penalty",
-        "at least ~6x at the central footprint estimate (range ~2.5x–10x)",
+        "~5x at the central footprint estimate (range ~2x–9x), with five-minute cache writes",
         "docs/measurements/deferred-tools-net-measurement.md",
         (
-            "| Schema footprint `F` | Benefit to cost, at least |",
-            "| 2,000 tokens | ~2.5x |",
-            "| 5,000 tokens (central) | ~6x |",
-            "| 8,000 tokens | ~10x |",
+            "| Schema footprint `F` | Saving to cost |",
+            "| 2,000 tokens | ~2x |",
+            "| 5,000 tokens (central) | ~5x |",
+            "| 8,000 tokens | ~9x |",
             "a footprint I estimated and didn't measure",
+            "the saving was about 5 times the cost",
         ),
     ),
     (
@@ -61,9 +62,12 @@ EXPECTED = [
     ),
     (
         "Bundled `/code-review` vs a plain fresh reviewer",
-        "no more findings, ~14× the tokens",
+        "no more findings, ~14× the tokens, on one small test",
         "docs/delivery-process.md",
-        ("found no more than a plain fresh subagent and used about 14× the tokens",),
+        (
+            "On one change with two planted bugs, Claude Code's bundled `/code-review` found no more than"
+            " a plain fresh subagent and used about 14× the tokens",
+        ),
     ),
     (
         "Agent commits later reverted, per repo",

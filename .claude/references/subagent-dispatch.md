@@ -42,6 +42,8 @@ A parallel research fan-out (5 web-research agents, ~580k subagent tokens, crash
 parent at ~266k before any code — dispatch the fan-out from a fresh session that ONLY banks the reports as docs,
 and synthesize/execute in a second session at a small prefix.
 
+- **Web searches are one pool per session, shared by all agents** (200 calls, refill about 100 an hour; a few broad research agents can use it up). Run the fixed-query measurement first, or in its own session, and give broad research briefs a search cap.
+
 ## Plan subagent can't Write
 
 The `Plan` subagent's tool set excludes `Write`/`Edit`/`NotebookEdit`. When using it to produce a design doc, either (a) tell it to return the full doc content verbatim in its final message so the parent session writes it to disk, or (b) stub the file path first and have it report the intended content by section. Don't instruct it to "save the plan" — it will produce the doc and then note it couldn't write, costing a round-trip.
@@ -52,7 +54,10 @@ When a command will plausibly exceed the 2-minute Bash default (full test suites
 
 ## Research subagents for codebase spelunking
 
-For broad exploration that would take ≥3 Glob/Grep rounds, dispatch `Agent(subagent_type="Explore")` instead of polling the main context across rounds. Only the final consolidated summary comes back; intermediate searches never pollute main-context tokens. Use for "where is X handled" / "what's the architecture of Y" / "enumerate all call sites of Z". Pick `Plan` for design questions (read-only), `general-purpose` when you need tool-write access mid-investigation. Web search and fetching/reading URLs → `web-research`, never `Explore`/`general-purpose`.
+For broad exploration that would take ≥3 Glob/Grep rounds, dispatch `Agent(subagent_type="Explore")` instead of polling the main context across rounds. Only the final consolidated summary comes back; intermediate searches never pollute main-context tokens. Use for "where is X handled" / "what's the architecture of Y" / "enumerate all call sites of Z". Pick `Plan` for design questions (read-only), `general-purpose` when you need tool-write access mid-investigation. Delegated web search and URL reads → `web-research`, never `Explore`/`general-purpose`.
+
+**Web lookups: direct or `web-research`?** Known URLs or a quick lookup done in 1–2 batches of calls → run `WebFetch`/`WebSearch` directly. About 5+ rounds of searching and reading, or a parent already well past 100k tokens → `web-research`; in between, lean direct while the parent is small. Direct results are small, while a `web-research` run pays its own startup prefix and re-reads it on every call.
+**Budget:** the agent file caps a run at 25 searches + fetches by default; a brief that needs more must state its own number. Uncapped runs were about a third of the runs measured and ~75% of their cost.
 
 ## Worktree for multi-file features
 

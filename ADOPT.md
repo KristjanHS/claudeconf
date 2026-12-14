@@ -3,8 +3,8 @@
 Back up anything you are about to overwrite, and merge `settings.json` by hand rather than copying it over
 yours. Go in step order; [docs/catalog.md](docs/catalog.md) says what each piece does.
 
-Everything below assumes your config lives at `~/.claude/`. A smoke test only proves a piece is wired and
-fires, not that it made your sessions better.
+Run the commands from the root of a clone of this repo. They assume your config lives at `~/.claude/`. A smoke
+test only proves a piece is wired and fires, not that it made your sessions better.
 
 ## 1. The `CLAUDE.md` skeleton
 
@@ -15,6 +15,7 @@ one row per rule file. Then fill them with your own rules.
 ## 2. Path-gated rules
 
 ```sh
+mkdir -p ~/.claude/rules
 cp .claude/rules/*.md ~/.claude/rules/
 ```
 
@@ -26,28 +27,31 @@ Smoke test: check the `paths:` block survived the copy.
 ## 3. Runtime hooks
 
 ```sh
+mkdir -p ~/.claude/hooks ~/.claude/lib
 cp .claude/hooks/*.py .claude/hooks/*.sh ~/.claude/hooks/
 chmod +x ~/.claude/hooks/*.py ~/.claude/hooks/*.sh
-mkdir -p ~/.claude/lib && cp .claude/lib/ask_paths.py ~/.claude/lib/
+cp .claude/lib/ask_paths.py ~/.claude/lib/
 ```
 
 Then merge the hooks block from `.claude/settings.json` into your `~/.claude/settings.json` and check that
 Claude Code reports no settings errors. Dependencies:
 
 - `destructive-bash-gate.py` needs `~/.claude/lib/ask_paths.py` for its ask-path check.
-- `agent-model-pin-gate.py` checks against the agent pins: `cp .claude/agents/*.md ~/.claude/agents/`.
+- `agent-model-pin-gate.py` checks against the agent pins:
+  `mkdir -p ~/.claude/agents && cp .claude/agents/*.md ~/.claude/agents/`.
 - `ruff-check.sh` needs `ruff`, `jq` and `git`; `pyright-check.sh` needs `pyright` and `jq`.
 - `upstream-exec-gate.py` loads `fetch-quarantine-gate.py`, which loads `destructive-bash-gate.py`; keep all
   three in one dir, or both gates silently allow everything. `upstream-exec-gate.py`'s per-project
   config is `.claude/upstream-exec.json`, described in the [hooks README](.claude/hooks/README.md#upstream-exec-gatepy).
 - `fetch-quarantine-gate.py` does nothing until you list trusted trees, one absolute path per line (`~` is not expanded):
   `mkdir -p ~/.claude/safe-hashes && echo "$HOME/projects" >> ~/.claude/safe-hashes/trusted-dirs.txt`.
-  Put the helpers it points to on your `PATH`: `cp bin/bin/* ~/bin/` (keep them in one dir).
+  Put the helpers it points to on your `PATH`: `mkdir -p ~/bin && cp bin/bin/* ~/bin/` (keep them in one dir).
 - `session-start-health.py` warns at startup when `CLAUDE_SAFE=1` is unset outside a container. That flag
   comes from the author's launcher, which isn't published; export it yourself or drop that check.
 
 Smoke test: pipe a sample payload into a hook, as in the
-[hooks README](.claude/hooks/README.md#trying-a-hook-in-isolation). Exit 0 means it is installed and runs.
+[hooks README](.claude/hooks/README.md#trying-a-hook-in-isolation). Look for the expected output: a hook
+that crashes also exits 0.
 
 ## 4. Statusline
 
@@ -73,10 +77,12 @@ followed by the 5-hour and 7-day limits. If it stays blank, `jq` or `git` is mis
 
 `mybrain`, `impag`, `qimpag`, `finishing-a-development-branch` and `brutal-honesty-review` also come as a
 [plugin](README.md#install-the-loop-as-a-plugin), with the reviewer and the budget hook. If you installed it,
-copy only the other skills you want, by name: `cp -r .claude/skills/retro ~/.claude/skills/`. To copy
+copy only the other skills you want, by name:
+`mkdir -p ~/.claude/skills && cp -r .claude/skills/retro ~/.claude/skills/`. To copy
 everything instead of using the plugin:
 
 ```sh
+mkdir -p ~/.claude/skills ~/.claude/references
 cp -r .claude/skills/* ~/.claude/skills/
 cp .claude/references/*.md ~/.claude/references/
 ```
@@ -127,9 +133,9 @@ Start with one pilot repo and the one or two people working in it. Widen only on
 
 1. **Guard hooks (step 3).** Install `destructive-bash-gate.py` with `ask_paths.py`, then the fetch and
    upstream gates as a set. Smoke-test each one. The published `permissions.deny` list is empty, so write
-   the pilot's own ([limits](docs/delivery-process.md#limits)).
+   the pilot's own ([guardrails](docs/delivery-process.md#guardrails)).
 2. **CI secret scan.** Add [`gitleaks.yml`](.github/workflows/gitleaks.yml) to the pilot repo. A local
-   skip can't reach it.
+   skip can't reach it, but it runs only after the push.
 3. **Review loop.** Copy [`code-reviewer.md`](.claude/agents/code-reviewer.md) with the other agent pins
    that `agent-model-pin-gate.py` checks (step 3). Each finished change goes to a fresh reviewer that gets
    the plan and the diff, not the author's reasoning ([delivery-process.md](docs/delivery-process.md#the-loop)).
@@ -138,7 +144,7 @@ Start with one pilot repo and the one or two people working in it. Widen only on
 5. **One shared `CLAUDE.md` skeleton (step 1).** One References section and one Rules Index for the pilot
    repo, with path-gated rules under it (step 2). Personal preferences stay in each person's own config.
 6. **Skills last (step 5).** Add them one at a time, starting with the ones your plans use: `impag` or
-   `qimpag` runs a plan stage by stage and hands each stage to the reviewer.
+   `qimpag` runs a plan stage by stage and hands the finished work to the reviewer.
 7. **Review the week.** Go through the table below with the pilot people, fix what blocked valid work,
    then take the same list to the next repo.
 
@@ -148,8 +154,8 @@ Each of these can be collected without new tooling. Compare per stage or per tas
 
 | Measure | How to get it | Explained in |
 |---|---|---|
-| Review findings per stage, by severity | Tally Critical, Important and Suggestions from each `code-reviewer` report | [outcomes.md](docs/measurements/outcomes.md#what-reviews-catch) |
-| New checks shown to fail | Share of new tests or gates where the author broke the guarded line and watched the check go red | [`rules/testing.md`](.claude/rules/testing.md), [delivery-process.md](docs/delivery-process.md#the-loop) |
+| Findings per review, by severity | Tally Critical, Important and Suggestions from each `code-reviewer` report | [outcomes.md](docs/measurements/outcomes.md#what-reviews-catch) |
+| New checks shown to fail | Share of new tests or gates where the author broke the guarded line and watched the check go red | [`rules/testing.md`](.claude/rules/testing.md), [delivery-process.md](docs/delivery-process.md) |
 | Gate blocks, and blocks of valid work | Note each hook refusal as it happens. The bloat gate also logs to `~/.claude/state/docs-bloat-blocks.log` | [delivery-process.md](docs/delivery-process.md#guardrails), [hooks README](.claude/hooks/README.md#docs-bloat-gatepy) |
 | CI catches the local hooks missed | Failed `gitleaks.yml` or `tests.yml` runs on a push that passed the local hooks | [delivery-process.md](docs/delivery-process.md#guardrails) |
 | Hook overhead per Bash call | `scripts/time-hooks.sh` from a clone of this repo, on each machine | [README](README.md#costs-and-limits) |
@@ -161,9 +167,9 @@ Each of these can be collected without new tooling. Compare per stage or per tas
 - No blocks doesn't mean nothing was risky. Python hooks exit 0 on an
   internal error, so re-run the smoke tests before trusting a quiet log.
 - Fewer review findings can mean smaller changes or a weaker review, not better code.
-- Nothing here measures speed or defect rates ([delivery-process.md](docs/delivery-process.md#what-is-measured)).
+- Nothing here measures speed or defect rates ([delivery-process.md](docs/delivery-process.md#limits)).
   The [DORA 2025 report](https://dora.dev/research/2025/dora-report/) finds AI amplifies the practice a
   team already has, so judge the guardrails, not the output volume.
 - Cost shares from one person's transcripts don't transfer to another's
-  ([context-cost-model.md](docs/measurements/context-cost-model.md#what-this-does-not-show)).
+  ([context-cost-model.md](docs/measurements/context-cost-model.md)).
 - A passing smoke test proves a piece is wired, not that the work got better.

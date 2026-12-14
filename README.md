@@ -15,19 +15,13 @@ How I keep coding-agent output trustworthy: the rules, hooks, gates and review l
     └──────────── what the session learned ◄──────────────┘
 ```
 
-Work starts from a written plan, cut into stages that each end in a commit. Critical and Important review
-findings are fixed before a stage counts as done. The gates run every time; the agent doesn't get to choose.
-Full write-up: [A safe, repeatable way to deliver with coding agents](https://kristjanhs.github.io/notes/delivery-process/)
+Work starts from a written plan, cut into stages that each end in a commit. A second agent reviews the finished
+work in a fresh context, without the reasoning that produced it, and asks for proof that each new check can fail.
+The work counts as done when its Critical and Important findings are fixed. Claude Code hooks check the agent as
+it works, git hooks check each commit and push, and CI checks again after the push. Agents do the typing; I
+decide how it is checked. Full write-up: [A safe, repeatable way to deliver with coding agents](https://kristjanhs.github.io/notes/delivery-process/)
 
 **▶ Talk:** [If I don't read the code my agents write, what makes it trustworthy?](https://kristjanhs.github.io/talks/agentic-delivery-meetup/) (22 slides)
-
-Every change I make with a coding agent passes a second agent's review before it ships. A `code-reviewer`
-agent reads the finished diff in a fresh context, without the reasoning that produced it, and asks for
-proof that each new check can fail. Agents do the typing; I decide how it is checked.
-
-The rest of the config backs that loop. Rules say what good looks like and stay out of the prompt until
-Claude touches a file they apply to. Hooks block destructive commands and flag bloated docs. A budget
-hook tells a long run to wrap up before the context window fills.
 
 It assumes you already use Claude Code. The plan-and-review loop [installs as a plugin](#install-the-loop-as-a-plugin);
 everything else you copy into `~/.claude/` by hand. The [delivery process](docs/delivery-process.md) shows how the pieces connect.
@@ -92,8 +86,8 @@ To turn it all off, hook included: `/plugin disable delivery-loop@claudeconf`.
 
 ## What's measured
 
-Of this repo's files, only `CLAUDE.md` and the one-line skill descriptions load on every turn. Rules and references load when a matching file or pointer
-fires. The table is generated from the repo, and `make test` fails when it goes stale.
+Of this repo's files, only `CLAUDE.md` and the one-line skill descriptions load on every turn. Rules and
+references load when a matching file or pointer fires. The table is generated from the repo, and `make test` fails when it goes stale.
 
 <!-- context-cost:start -->
 | Metric | Value |
@@ -101,7 +95,7 @@ fires. The table is generated from the repo, and `make test` fails when it goes 
 | Always loaded: `CLAUDE.md` | 2,872 bytes (~718 tokens) |
 | Path-gated rules | 9 |
 | References | 23 |
-| On demand: rules + references | 243,798 bytes |
+| On demand: rules + references | 244,668 bytes |
 | Statusline budget window | 300,000 tokens |
 | Budget soft bands | 120,000 / 150,000 / 175,000 tokens |
 | Budget hard stop | 200,000 tokens |
@@ -111,18 +105,18 @@ fires. The table is generated from the repo, and `make test` fails when it goes 
 Regenerate: `python3 scripts/context_cost.py --readme README.md`
 <!-- context-cost:end -->
 
-What a session costs, what the levers buy and how agent commits turned out, as ratios copied from the
-linked pages. `make test` fails if a page stops stating its figure. The outcome rows come from the git
-history of this repo and the three projects built with it; I don't measure delivery speed or defect rates.
+These figures are copied from the linked pages, and `make test` fails if a page stops stating its figure. They
+come from my own sessions and, for the outcome rows, the git history of this repo and three projects built with
+it. I don't measure delivery speed or defect rates.
 
 | Cost, lever or outcome | Figure | Source |
 |---|---|---|
 | Share of the bill that is cache reads | 35.1% | [cost model](docs/measurements/context-cost-model.md) |
 | A token once it enters context, vs its list price | ~2.6x | [cost model](docs/measurements/context-cost-model.md) |
-| Summing usage per record instead of per request | inflates totals ~3.4x | [double-counting trap](docs/measurements/usage-double-counting-trap.md) |
-| Deferred tool schemas: saving vs cache penalty | at least ~6x at the central footprint estimate (range ~2.5x–10x) | [deferred tools](docs/measurements/deferred-tools-net-measurement.md) |
+| Summing usage per record instead of per request | inflated one session's totals ~3.4x | [double-counting trap](docs/measurements/usage-double-counting-trap.md) |
+| Deferred tool schemas: saving vs cache penalty | ~5x at the central footprint estimate (range ~2x–9x), with five-minute cache writes | [deferred tools](docs/measurements/deferred-tools-net-measurement.md) |
 | Batching independent tool calls (projected, not tested) | ~16% of the bill | [cost model](docs/measurements/context-cost-model.md) |
-| Bundled `/code-review` vs a plain fresh reviewer | no more findings, ~14× the tokens | [delivery process](docs/delivery-process.md#what-is-measured) |
+| Bundled `/code-review` vs a plain fresh reviewer | no more findings, ~14× the tokens, on one small test | [delivery process](docs/delivery-process.md#what-is-measured) |
 | Agent commits later reverted, per repo | 0–1% | [outcomes](docs/measurements/outcomes.md) |
 | Agent commits that fix a review finding, per repo | 1–17% | [outcomes](docs/measurements/outcomes.md) |
 
@@ -199,12 +193,12 @@ and a doc-link checker that missed slug and code-fence cases ([`e88574e`](https:
 wording ([example](docs/plans/archive/2026-11-25-docs-trim.md)), and that plan also has me eyeball the
 statusline GIF. Checking the output is the job of the gates and the reviewer agent below.
 
-**How it is checked.** Each stage's commits go to a fresh reviewer that reads the diff but not the
-reasoning behind it, a setup picked from a
-[benchmark](.claude/references/subagent-dispatch.md#code-review-dispatch--evidence). Review caught both
-bugs above, and the [delivery process](docs/delivery-process.md#the-loop) walks through that loop. A new check ships with a red
-demo: the line it guards is broken on purpose, and the check has to fail before it counts
-([delivery process](docs/delivery-process.md)). The git hooks in [`hooks/`](hooks/) scan for secrets
+**How it is checked.** Finished work goes to a fresh reviewer that gets the plan and the commits but not the
+reasoning behind them. I chose it over Claude Code's bundled multi-agent review after
+[one small test](.claude/references/subagent-dispatch.md#code-review-dispatch--evidence). Review caught both
+bugs above, and the [delivery process](docs/delivery-process.md#the-loop) walks through that loop. A new check
+ships with a red demo: the line it guards is broken on purpose, and the check has to fail before it counts. The
+git hooks in [`hooks/`](hooks/) scan for secrets
 and private paths at commit and push, and CI re-runs `make test` and gitleaks on the server ([Tests](#tests)).
 
 **Where the history is.** Most files under `.claude/` are mirrored from a private source repo
