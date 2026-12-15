@@ -21,8 +21,8 @@ doesn't control: a diff, or my own terminal.
 
 ## The bundled multi-agent review
 
-On one small change with two planted bugs, Claude Code's `/code-review` and one fresh reviewer agent found the
-same one. `/code-review` used about 14x the tokens
+On one 183-line change with two planted bugs, Claude Code's `/code-review` and one fresh reviewer agent found the
+same one; both missed the second, a race. `/code-review` used about 14x the tokens
 ([note](../.claude/references/subagent-dispatch.md#code-review-dispatch--evidence)), so I use the single reviewer.
 
 ## Trusting a written rule to hold

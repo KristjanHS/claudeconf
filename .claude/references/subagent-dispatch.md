@@ -86,7 +86,7 @@ After dispatching a background agent (e.g. a code-reviewer), the harness re-invo
 
 ## Code-review dispatch — evidence
 
-Benched: the bundled `/code-review` bought no extra recall over a fresh `code-reviewer` sub-agent at ~14× the tokens — hence its `user-invocable-only` gate in `settings.json`; typed bare in an xhigh session it silently escalates to a background workflow (one finder per angle + an independent verifier per candidate). Defect-class triage example, 2026-07-18: a Nice-to-have "docblock overstates the shape" finding, treated as a class and grepped file-wide, surfaced three more false docblocks in the same file.
+Benched 2026-07-09 on a 183-line diff with 2 planted bugs: the bundled `/code-review` (459k tokens) and a fresh `code-reviewer` sub-agent (33k) found the same one, and both missed the second, a race — no extra recall at ~14× the tokens, hence its `user-invocable-only` gate in `settings.json`; typed bare in an xhigh session it silently escalates to a background workflow (one finder per angle + an independent verifier per candidate). Defect-class triage example, 2026-07-18: a Nice-to-have "docblock overstates the shape" finding, treated as a class and grepped file-wide, surfaced three more false docblocks in the same file.
 
 ## Secrets: brief the guard, or the subagent echoes the value
 
