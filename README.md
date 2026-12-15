@@ -24,7 +24,7 @@ decide how it is checked. Full write-up: [A safe, repeatable way to deliver with
 **▶ Talk:** [If I don't read the code my agents write, what makes it trustworthy?](https://kristjanhs.github.io/talks/agentic-delivery-meetup/) (22 slides)
 
 It assumes you already use Claude Code. The plan-and-review loop [installs as a plugin](#install-the-loop-as-a-plugin);
-everything else you copy into `~/.claude/` by hand. The [delivery process](docs/delivery-process.md) shows how the pieces connect.
+everything else you copy into `~/.claude/` by hand.
 
 ## Quick start
 
