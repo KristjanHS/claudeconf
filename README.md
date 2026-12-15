@@ -21,8 +21,6 @@ The work counts as done when its Critical and Important findings are fixed. Clau
 it works, git hooks check each commit and push, and CI checks again after the push. Agents do the typing; I
 decide how it is checked. Full write-up: [A safe, repeatable way to deliver with coding agents](https://kristjanhs.github.io/notes/delivery-process/)
 
-**▶ Talk:** [If I don't read the code my agents write, what makes it trustworthy?](https://kristjanhs.github.io/talks/agentic-delivery-meetup/) (22 slides)
-
 It assumes you already use Claude Code. The plan-and-review loop [installs as a plugin](#install-the-loop-as-a-plugin);
 everything else you copy into `~/.claude/` by hand.
 
@@ -45,6 +43,8 @@ Then tell Claude when to call it, with a line in `~/.claude/CLAUDE.md`:
 The file pins `model: opus`; change that line to review with another model.
 [The delivery process](docs/delivery-process.md#the-loop) shows how the loop runs
 here, and [ADOPT.md §7](ADOPT.md#7-rolling-it-out-to-a-team) how to try it with a team.
+
+**▶ Talk:** [If I don't read the code my agents write, what makes it trustworthy?](https://kristjanhs.github.io/talks/agentic-delivery-meetup/) (22 slides)
 
 ## Install the loop as a plugin
 

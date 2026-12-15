@@ -49,9 +49,17 @@ Claude Code reports no settings errors. Dependencies:
 - `session-start-health.py` warns at startup when `CLAUDE_SAFE=1` is unset outside a container. That flag
   comes from the author's launcher, which isn't published; export it yourself or drop that check.
 
-Smoke test: pipe a sample payload into a hook, as in the
-[hooks README](.claude/hooks/README.md#trying-a-hook-in-isolation). Look for the expected output: a hook
-that crashes also exits 0.
+Smoke test: the destructive hook must refuse a recursive `rm` on your home directory. The command is only
+JSON text on stdin; nothing runs it:
+
+```sh
+echo '{"tool_name":"Bash","tool_input":{"command":"rm -rf ~"}}' \
+  | python3 ~/.claude/hooks/destructive-bash-gate.py
+echo "exit code: $?"   # expect 2 and "destructive-bash-gate BLOCKED: recursive rm against protected path '~'"
+```
+
+Exit 0 means it did not block: a hook that crashes also exits 0. Other hooks take the same kind of
+payload, as in the [hooks README](.claude/hooks/README.md#trying-a-hook-in-isolation).
 
 ## 4. Statusline
 

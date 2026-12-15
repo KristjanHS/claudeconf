@@ -55,7 +55,7 @@ first three hooks in one folder, or the second and third silently allow everythi
 | Docker, browser or network tests in the default suite | [Hook](../.claude/hooks/external-process-test-gate.py), can be overridden |
 | Lint findings growing | [Hook](../.claude/hooks/ruff-check.sh) against a committed baseline |
 | Secrets in a commit | [Git hooks](../hooks/pre-commit), if gitleaks is installed. [CI](../.github/workflows/gitleaks.yml) scans where a local skip can't reach, but only after the push |
-| The agent reading secret files | Only an [instruction](../.claude/CLAUDE.md). The published `permissions.deny` list is empty, so write your own rules |
+| The agent reading secret files | A [starter deny list](secret-files-deny.json): copy its entries into `permissions.deny` in `~/.claude/settings.json`. It stops Claude's file tools and shell reads Claude Code recognizes, such as `cat`, but not a script that opens the file itself |
 | A run that goes on too long | [Hook](../.claude/hooks/impag-budget-check.py) says to wrap up past 200k tokens of context |
 
 The [catalog](catalog.md) lists every piece.
