@@ -140,8 +140,8 @@ makes the agent do more. This setup hasn't been run with a team
 Start with one pilot repo and the one or two people working in it. Widen only once the list holds there.
 
 1. **Guard hooks (step 3).** Install `destructive-bash-gate.py` with `ask_paths.py`, then the fetch and
-   upstream gates as a set. Smoke-test each one. The published `permissions.deny` list is empty, so write
-   the pilot's own ([guardrails](docs/delivery-process.md#guardrails)).
+   upstream gates as a set. Smoke-test each one. Start from the [starter deny list](docs/secret-files-deny.json)
+   and add the pilot's own paths ([guardrails](docs/delivery-process.md#guardrails)).
 2. **CI secret scan.** Add [`gitleaks.yml`](.github/workflows/gitleaks.yml) to the pilot repo. A local
    skip can't reach it, but it runs only after the push.
 3. **Review loop.** Copy [`code-reviewer.md`](.claude/agents/code-reviewer.md) with the other agent pins
