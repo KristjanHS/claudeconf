@@ -33,12 +33,6 @@ EXPECTED = [
         ("A token costs about 2.6x its list price once it enters context",),
     ),
     (
-        "Summing usage per record instead of per request",
-        "inflated one session's totals ~3.4x",
-        "docs/measurements/usage-double-counting-trap.md",
-        ("summing usage records inflated token totals about 3.4x in one session",),
-    ),
-    (
         "Deferred tool schemas: saving vs cache penalty",
         "~5x at the central footprint estimate (range ~2x–9x), with five-minute cache writes",
         "docs/measurements/deferred-tools-net-measurement.md",

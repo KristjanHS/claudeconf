@@ -22,7 +22,7 @@ it works, git hooks check each commit and push, and CI checks again after the pu
 decide how it is checked. Full write-up: [A safe, repeatable way to deliver with coding agents](https://kristjanhs.github.io/notes/delivery-process/)
 
 It assumes you already use Claude Code. The plan-and-review loop [installs as a plugin](#install-the-loop-as-a-plugin);
-everything else you copy into `~/.claude/` by hand.
+everything else you copy by hand.
 
 ## Quick start
 
@@ -113,7 +113,6 @@ it. I don't measure delivery speed or defect rates.
 |---|---|---|
 | Share of the bill that is cache reads | 35.1% | [cost model](docs/measurements/context-cost-model.md) |
 | A token once it enters context, vs its list price | ~2.6x | [cost model](docs/measurements/context-cost-model.md) |
-| Summing usage per record instead of per request | inflated one session's totals ~3.4x | [double-counting trap](docs/measurements/usage-double-counting-trap.md) |
 | Deferred tool schemas: saving vs cache penalty | ~5x at the central footprint estimate (range ~2x–9x), with five-minute cache writes | [deferred tools](docs/measurements/deferred-tools-net-measurement.md) |
 | Batching independent tool calls (projected, not tested) | ~16% of the bill | [cost model](docs/measurements/context-cost-model.md) |
 | Bundled `/code-review` vs a plain fresh reviewer | no more findings, ~14× the tokens, on one small test | [delivery process](docs/delivery-process.md#what-is-measured) |

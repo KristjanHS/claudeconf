@@ -16,8 +16,8 @@ I tried to keep secrets out of Claude's reads with a `.claudeignore` file, which
 
 ## Believing the tool that said an edit landed
 
-One editor's agent reported success on files it had never changed. I check with something the agent
-doesn't control: a diff, or my own terminal.
+One editor's agent reported success on files it had never changed. I don't read diffs. I watch for tool errors
+in the session and have the agent fix their root cause.
 
 ## The bundled multi-agent review
 
