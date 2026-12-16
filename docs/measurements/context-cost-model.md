@@ -16,6 +16,8 @@ I projected the lever sizes; I didn't test them.
 | Have the agent ask its questions up front | ~1.6% | The five-minute cache expires when you answer late, and a small context is cheap to re-write |
 | Shorten the assistant's replies | at most 2.4% | |
 
+To watch this cost build up live, see the [statusline](https://github.com/KristjanHS/claudeconf#statusline-and-token-budget).
+
 ## The bill is three near-equal thirds
 
 Every request sends the whole context again. The part already stored is a cache read, at 0.1x the input price.
