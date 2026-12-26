@@ -8,6 +8,8 @@ command -v jq >/dev/null || { echo "repo-inspect: jq required" >&2; exit 2; }
 fails=0 errs=0
 fail() { echo "[FAIL] $*"; fails=$((fails + 1)); }
 toolerr() { echo "[ERROR] $* failed — verdict unreliable" >&2; errs=$((errs + 1)); }
+# Run "$@", read its NUL-separated output into ps, return its status. Never `< <(…); wait $!`: bash 5.2 loses that status under load.
+nulrun() { shopt -s lastpipe; "$@" | mapfile -d '' -t ps; local rc=${PIPESTATUS[0]}; shopt -u lastpipe; return "$rc"; }
 verdict() {
   if [ "$errs" -gt 0 ]; then echo "verdict: ERROR ($errs tool errors)"; exit 2; fi
   if [ "$fails" -gt 0 ]; then echo "verdict: FAIL ($fails)"; exit 1; fi
@@ -397,10 +399,10 @@ fi
 target "$1"
 
 names "${LAUNCH[@]}"
-mapfile -d '' -t ps < <(find "$R" "${PRUNE[@]}" "${NAMES[@]}" -print0); wait $! || toolerr "find launch-time"
+nulrun find "$R" "${PRUNE[@]}" "${NAMES[@]}" -print0 || toolerr "find launch-time"
 for p in "${ps[@]}"; do san "$p"; fail "launch-time: $REPLY"; done
 
-mapfile -d '' -t ps < <(find "$R" "${PRUNE[@]}" -name package.json -xtype f -print0); wait $! || toolerr "find package.json"
+nulrun find "$R" "${PRUNE[@]}" -name package.json -xtype f -print0 || toolerr "find package.json"
 for pj in "${ps[@]}"; do
   san "$pj" && p=$REPLY
   while IFS= read -r s; do fail "npm lifecycle: $p: $s"; done < <(jq -r 'if (.scripts|type) == "object"
@@ -418,7 +420,7 @@ RED=(
   'curl-pipe-sh|(curl|wget)[^|]*\|[[:space:]]*(sudo([[:space:]]+-[[:alpha:]]+)*[[:space:]]+)?(/usr)?(/bin/)?(ba|z)?sh\b|(ba|z)?sh[[:space:]]+<\([[:space:]]*(curl|wget)'
 )
 for e in "${RED[@]}"; do
-  mapfile -d '' -t ps < <(grep -rlaZE --exclude-dir=.git -e "${e#*|}" -- "$R"); wait $! || [ $? -eq 1 ] || toolerr "grep ${e%%|*}"
+  nulrun grep -rlaZE --exclude-dir=.git -e "${e#*|}" -- "$R" || [ $? -eq 1 ] || toolerr "grep ${e%%|*}"
   keep=()
   for f in "${ps[@]}"; do [[ $f == "$R/node_modules/"* ]] || keep+=("$f"); done
   collect "${e#*|}" "${e%%|*}" "${keep[@]}"
